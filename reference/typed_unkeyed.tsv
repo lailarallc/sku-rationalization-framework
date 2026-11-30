@@ -3,8 +3,6 @@
 # falls: give a figure a key (or stop printing it) and delete its row. listed=yes: the read map names it, and
 # U19 owes its key; listed=no: U22 works it down. Generated from the 2026-11-15 manifest pass.
 file_line	printed	exact_value	meaning	source	kind	listed
-README.md:16	19 kill	19	SKUs in kill bucket	data/cinderhaven_scored.json meta.quadrant_counts.kill (run_scoring.py)	repo-export	yes
-README.md:16	13 fix-or-kill	13	SKUs in fix-or-kill bucket	data/cinderhaven_scored.json meta.quadrant_counts.fix_or_kill	repo-export	yes
 README.md:16	50-SKU portfolio	50	SKU count scored	data/cinderhaven_scored.json meta.sku_count	repo-export	no
 README.md:16	6 retailers	6	retailer count	reference/canonical_values.json universe.retailers.all_time	prose-only	no
 README.md:27	32 of 50 SKUs	32	SKUs in kill or fix-or-kill	data/cinderhaven_scored.json meta.quadrant_counts.kill + .fix_or_kill	repo-export	no
@@ -70,8 +68,5 @@ src/scoring/constants.py:56	CANNIBAL_P50 = 0.0000	0.0000	cannibalization risk (i
 src/scoring/constants.py:57	CANNIBAL_HIGH = 0.0745	0.0745	cannibalization risk (inverted velocity delta), high threshold across 50 SKUs, 2023-2026 window	scripts/calibrate.py:82+ percentile_cont over int_cannibalization_pairs; constant src/scoring/constants.py:57	warehouse-query	no
 src/scoring/constants.py:58	CANNIBAL_VERY_HIGH = 0.2054	0.2054	cannibalization risk (inverted velocity delta), very_high threshold across 50 SKUs, 2023-2026 window	scripts/calibrate.py:82+ percentile_cont over int_cannibalization_pairs; constant src/scoring/constants.py:58	warehouse-query	no
 tests/test_canonical_regression.py:107	50	50	quadrant counts sum (asserted)	data/cinderhaven_scored.json meta.sku_count	repo-export	no
-tests/test_canonical_regression.py:79	19	19	kill bucket count (asserted)	data/cinderhaven_scored.json skus[*].quadrant	repo-export	yes
-tests/test_canonical_regression.py:83	13	13	fix_or_kill bucket count (asserted)	data/cinderhaven_scored.json skus[*].quadrant	repo-export	yes
 tests/test_demo_golden.py:37	50	50	sku_count in scored meta (asserted)	data/cinderhaven_scored.json meta.sku_count	repo-export	no
 tests/test_demo_golden.py:38	50	50	scored SKU rows (asserted)	data/cinderhaven_scored.json skus length	repo-export	no
-tests/test_demo_golden.py:43	"{""fix_or_kill"": 13, ""kill"": 19, ""maintain"": 15, ""double_down"": 3}"	19	quadrant counts golden (kill 19, fix_or_kill 13, maintain 15, double_down 3)	data/cinderhaven_scored.json meta.quadrant_counts	repo-export	yes
