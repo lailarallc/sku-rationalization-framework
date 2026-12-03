@@ -34,15 +34,13 @@ columns:
   product_line: product_line
   uspw: uspw
   loaded_margin_pct: loaded_margin_pct
-  annual_shelf_space_cost: annual_shelf_space_cost
-  complexity_ratio: complexity_ratio
   cannibalization_risk: cannibalization_risk
 """
 
 _CLEAN = (
-    "sku,product_line,uspw,loaded_margin_pct,annual_shelf_space_cost,complexity_ratio,cannibalization_risk\n"
-    "MF-001,Sauces,16.5,-4.37,157021.89,0.29,0.0\n"
-    "MF-002,Snacks,2.1,-9.80,240000.00,0.85,0.6\n"
+    "sku,product_line,uspw,loaded_margin_pct,cannibalization_risk\n"
+    "MF-001,Sauces,16.5,-4.37,0.0\n"
+    "MF-002,Snacks,2.1,-9.80,0.6\n"
 )
 
 
@@ -64,11 +62,10 @@ def test_clean_run_scores_via_engine(tmp_path):
     assert result["status"] == "ok"
     assert result["sku_count"] == 2
     s = json.load(open(result["summary_json"], encoding="utf-8"))
-    # each SKU gets a quadrant + five dimension scores from the real engine
+    # each SKU gets a quadrant + three dimension scores from the real engine
     for r in s["skus"]:
         assert r["quadrant"] in ("double_down", "maintain", "fix_or_kill", "kill", "insufficient_data")
-        assert set(r["scores"]) == {"velocity", "contribution_margin", "shelf_space_cost",
-                                    "production_complexity", "cannibalization_risk"}
+        assert set(r["scores"]) == {"velocity", "contribution_margin", "cannibalization_risk"}
     html = open(result["report"], encoding="utf-8").read()
     assert "Meridian Farms" in html and "SHA-256" in html and "DRAFT" in html
 
@@ -96,8 +93,8 @@ def test_window_label_tracks_config_not_hardcoded(tmp_path):
 def test_insufficient_data_classified_not_guessed(tmp_path):
     # A SKU with all scoring dimensions blank is classified insufficient_data,
     # not scored with invented numbers.
-    body = ("sku,product_line,uspw,loaded_margin_pct,annual_shelf_space_cost,complexity_ratio,cannibalization_risk\n"
-            "MF-009,Mystery,,,,,\n")
+    body = ("sku,product_line,uspw,loaded_margin_pct,cannibalization_risk\n"
+            "MF-009,Mystery,,,\n")
     src = _write(tmp_path, "i.csv", body)
     result = client_mode.run(_cfg(tmp_path), src, str(tmp_path / "out"))
     assert result["status"] == "ok"
@@ -113,8 +110,8 @@ def test_missing_required_column_blocks(tmp_path):
 
 
 def test_duplicate_sku_blocks(tmp_path):
-    body = ("sku,product_line,uspw,loaded_margin_pct,annual_shelf_space_cost,complexity_ratio,cannibalization_risk\n"
-            "MF-1,Sauces,10,-4,100000,0.3,0\nMF-1,Snacks,5,-6,120000,0.4,0.1\n")
+    body = ("sku,product_line,uspw,loaded_margin_pct,cannibalization_risk\n"
+            "MF-1,Sauces,10,-4,0\nMF-1,Snacks,5,-6,0.1\n")
     src = _write(tmp_path, "dup.csv", body)
     result = client_mode.run(_cfg(tmp_path), src, str(tmp_path / "out"))
     assert result["status"] == "blocked"

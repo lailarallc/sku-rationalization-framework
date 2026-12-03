@@ -3,15 +3,15 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Cinderhaven SKU Portfolio Audit — Lailara LLC</title>
+  <title>Cinderhaven SKU Portfolio Audit | Lailara LLC</title>
   <link rel="stylesheet" href="css/lailara.css">
   <script src="https://cdn.plot.ly/plotly-2.27.0.min.js"
           integrity="sha384-Hl48Kq2HifOWdXEjMsKo6qxqvRLTYqIGbvlENBmkHAxZKIGCXv43H6W1jA671RzC"
           crossorigin="anonymous"
           charset="utf-8"></script>
-  <meta name="description" content="A scored kill list with quantified shelf-cost impact and a fix-or-kill action plan, one lever per SKU, re-runnable each quarter.">
+  <meta name="description" content="Every SKU scored against the rest of the portfolio on velocity, margin and cannibalization. Synthetic demonstration data.">
   <meta property="og:title" content="SKU Portfolio Audit">
-  <meta property="og:description" content="A scored kill list with quantified shelf-cost impact and a fix-or-kill action plan, one lever per SKU, re-runnable each quarter.">
+  <meta property="og:description" content="Every SKU scored against the rest of the portfolio on velocity, margin and cannibalization. Synthetic demonstration data.">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://sku.lailarallc.com/">
   <meta property="og:image" content="https://lailarallc.com/og/s/sku.png">
@@ -25,22 +25,24 @@
 </head>
 <body>
 
+  <div class="synthetic-notice" role="note">Synthetic data. Cinderhaven is a fictional brand, and every figure on this page is generated for demonstration. No client data is used.</div>
+
   <!-- Pinned SKU detail card -->
   <aside id="detail-card" class="detail-card" hidden aria-live="polite">
     <div class="detail-card__header">
-      <span class="detail-card__sku" id="dc-sku">—</span>
+      <span class="detail-card__sku" id="dc-sku">...</span>
       <button class="detail-card__close" id="dc-close" aria-label="Close">&#x2715;</button>
     </div>
-    <div class="detail-card__product-line" id="dc-line">—</div>
+    <div class="detail-card__product-line" id="dc-line">...</div>
     <div id="dc-badge-wrap" style="margin-bottom:12px;"></div>
     <div class="detail-card__composite">
       <span class="detail-card__composite-label">Weighted Score</span>
-      <span class="detail-card__composite-value" id="dc-score">—</span>
+      <span class="detail-card__composite-value" id="dc-score">...</span>
     </div>
     <div class="detail-card__dims" id="dc-dims"></div>
     <p class="detail-card__note">
-      Scores 1–5, portfolio-relative. Cannibalization via proxy (cross-sectional).
-      Loaded margins run 31% to 62% after full cost loading.
+      Scores 1 to 5, portfolio-relative. Cannibalization via proxy (cross-sectional).
+      Loaded margins run 31% to 62% before shelf cost, which is shown but not scored.
     </p>
   </aside>
 
@@ -54,7 +56,7 @@
       <div>
         <h1 class="site-header__title">Cinderhaven SKU Portfolio Audit</h1>
         <p class="site-header__finding" id="hero-finding"></p>
-        <p class="site-header__meta">50 SKUs &middot; 5 Product Lines &middot; 6 Retailers &middot; 2023&ndash;2026 &middot; Loaded contribution margins</p>
+        <p class="site-header__meta">50 SKUs &middot; 5 Product Lines &middot; 6 Retailers &middot; 2023 to 2026 &middot; Loaded contribution margins</p>
       </div>
     </div>
   </header>
@@ -66,25 +68,34 @@
     <!-- Quadrant summary -->
     <section class="quadrant-summary" aria-label="Action bucket summary">
       <div class="quadrant-card quadrant-card--double-down" data-q="double_down" role="button" tabindex="0" aria-pressed="false">
-        <div class="quadrant-card__count" id="count-double_down">—</div>
+        <div class="quadrant-card__count" id="count-double_down">...</div>
         <div class="quadrant-card__label">Double Down</div>
-        <div class="quadrant-card__desc">Strong across dimensions — invest and protect</div>
+        <div class="quadrant-card__desc">Strong on all three measures: invest and protect</div>
       </div>
       <div class="quadrant-card quadrant-card--maintain" data-q="maintain" role="button" tabindex="0" aria-pressed="false">
-        <div class="quadrant-card__count" id="count-maintain">—</div>
+        <div class="quadrant-card__count" id="count-maintain">...</div>
         <div class="quadrant-card__label">Maintain</div>
-        <div class="quadrant-card__desc">No critical weaknesses — hold and monitor</div>
+        <div class="quadrant-card__desc">No flags: hold and monitor</div>
       </div>
       <div class="quadrant-card quadrant-card--fix-or-kill" data-q="fix_or_kill" role="button" tabindex="0" aria-pressed="false">
-        <div class="quadrant-card__count" id="count-fix_or_kill">—</div>
+        <div class="quadrant-card__count" id="count-fix_or_kill">...</div>
         <div class="quadrant-card__label">Fix or Kill</div>
-        <div class="quadrant-card__desc">One critical weakness — address it or cut</div>
+        <div class="quadrant-card__desc">One flag, or a fast seller with two: find the weakness and fix it</div>
       </div>
       <div class="quadrant-card quadrant-card--kill" data-q="kill" role="button" tabindex="0" aria-pressed="false">
-        <div class="quadrant-card__count" id="count-kill">—</div>
+        <div class="quadrant-card__count" id="count-kill">...</div>
         <div class="quadrant-card__label">Kill</div>
-        <div class="quadrant-card__desc">Two or more failures — discontinuation candidate</div>
+        <div class="quadrant-card__desc">Two or more flags: examine first. Not a finding that the SKU loses money</div>
       </div>
+    </section>
+
+    <section class="reading-notes">
+      <h2 class="section-title">How to Read the Labels</h2>
+      <ul class="reading-notes__list">
+        <li><strong>Labels are relative to this portfolio.</strong> &ldquo;Kill&rdquo; means &ldquo;examine first.&rdquo; It does not mean the SKU loses money. Every SKU here has a positive loaded margin, before the shelf-cost assumption shown below.</li>
+        <li><strong>The cut-offs are quartiles.</strong> About a quarter of SKUs are flagged on each measure whatever the line looks like. Velocity and margin each flag 13 of 50. Cannibalization can be measured for 36 SKUs and flags 9 of them.</li>
+        <li><strong>Fast sellers are never labeled kill.</strong> A SKU that sells at or above the portfolio&rsquo;s median velocity gets &ldquo;Fix or Kill&rdquo; at worst. This rule was added after the first results labeled two fast sellers &ldquo;Kill&rdquo; (CHP-PS-002 and CHP-PS-009).</li>
+      </ul>
     </section>
 
     <!-- Weight controls -->
@@ -92,7 +103,7 @@
       <h2 class="section-title">Dimension Weights</h2>
       <p class="section-desc">
         Adjust to reflect your client&rsquo;s priorities. Weights change the composite score
-        and re-sort the ranking &mdash; but action buckets are fixed by red-flag count, so
+        and re-sort the ranking, but action buckets are set by flags and the fast-seller rule, so
         moving the sliders never shifts a SKU between buckets.
       </p>
       <div class="sliders" id="sliders"></div>
@@ -123,7 +134,7 @@
     <!-- Dimension charts -->
     <section class="dimension-charts">
       <h2 class="section-title">Dimension Breakdown</h2>
-      <p class="section-desc">Each chart ranks all SKUs on one dimension. Green = strong (4&ndash;5), grey = average (3), red = weak (1&ndash;2). Click any bar for detail.</p>
+      <p class="section-desc">Each chart ranks all SKUs on one dimension. Green = strong (4 to 5), grey = average (3), red = weak (1 to 2). Click any bar for detail.</p>
       <div class="dim-charts-stack">
         <div class="chart-panel">
           <h2 class="chart-title">Velocity</h2>
@@ -136,21 +147,29 @@
           <div id="chart-dim-contribution_margin" class="chart-container"></div>
         </div>
         <div class="chart-panel">
-          <h2 class="chart-title">Shelf Space Cost</h2>
-          <p class="chart-subtitle">Annual cost of shelf placement. Higher score = lower cost burden. Dashed line = score of 3.</p>
-          <div id="chart-dim-shelf_space_cost" class="chart-container"></div>
-        </div>
-        <div class="chart-panel">
-          <h2 class="chart-title">Production Complexity</h2>
-          <p class="chart-subtitle">Landed cost as share of MSRP. Higher score = simpler to produce. Dashed line = score of 3.</p>
-          <div id="chart-dim-production_complexity" class="chart-container"></div>
-        </div>
-        <div class="chart-panel">
           <h2 class="chart-title">Cannibalization Risk</h2>
           <p class="chart-subtitle">Velocity erosion from sister SKUs. Higher score = less cannibalization. Dashed line = score of 3.</p>
           <div id="chart-dim-cannibalization_risk" class="chart-container"></div>
         </div>
       </div>
+    </section>
+
+    <!-- Shelf cost: information only -->
+    <section class="chart-panel">
+      <h2 class="section-title">Shelf Cost (Information Only, Not Scored)</h2>
+      <p class="section-desc">
+        Shelf cost is one average year of promotion plus $400 per store for each SKU.
+        <strong>The $400 is an assumption, not a measured cost,</strong> and the store charge makes up
+        <span id="shelf-store-share"></span> of the total. It is not scored: as a total it flags
+        SKUs for being in many stores, and per dollar of sales it repeats velocity.
+      </p>
+      <div class="table-wrapper">
+        <table class="sku-table">
+          <thead><tr><th>Cost per store</th><th>SKUs losing money</th></tr></thead>
+          <tbody id="shelf-tbody"></tbody>
+        </table>
+      </div>
+      <p class="chart-subtitle shelf-note">Cost is assumed, per SKU per store per year. A SKU loses money here when its loaded margin does not cover that cost. <span id="shelf-kill-note"></span> Uses list wholesale price and average weekly units. Promotion is left out of this test because loaded margin already deducts it.</p>
     </section>
 
     <!-- SKU table -->
@@ -177,10 +196,9 @@
               <th>Product Line</th>
               <th class="dim-col" title="Velocity score (units/store/week)">Vel</th>
               <th class="dim-col" title="Contribution margin score (loaded %)">Margin</th>
-              <th class="dim-col" title="Shelf space cost score (annual USD)">Shelf</th>
-              <th class="dim-col" title="Production complexity score (landed/MSRP)">Complexity</th>
               <th class="dim-col" title="Cannibalization risk score (velocity delta)">Cannibal</th>
               <th>Score</th>
+              <th title="Information only. Not scored.">Shelf cost (info)</th>
               <th>Bucket</th>
             </tr>
           </thead>
@@ -194,12 +212,12 @@
   <footer class="site-footer">
     <div class="site-footer__inner">
       <span class="site-footer__source">
-        Source: Cinderhaven Postgres, 2023&ndash;2026 window &middot;
+        Source: Cinderhaven Postgres, 2023 to 2026 window &middot;
         Cannibalization via proxy (cross-sectional velocity comparison) &middot;
         All margins portfolio-relative (loaded, 31% to 62%)
       </span>
       <a class="site-footer__methodology" href="docs/scoring_methodology.md">Scoring methodology</a>
-      <span class="site-footer__branding">Lailara LLC &mdash; SKU Rationalization Framework v1</span>
+      <span class="site-footer__branding">Lailara LLC | SKU Rationalization Framework v2</span>
     </div>
   </footer>
 

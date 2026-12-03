@@ -121,6 +121,17 @@ Each entry:
 
 ---
 
+### 2026-12-02 — Score three measures plus a fast-seller guard; shelf cost is information only
+- **Decision (owner):** Score velocity, loaded margin and cannibalization. Show shelf cost without scoring it. Drop production complexity. A SKU at or above median velocity is never "kill".
+- **Why:** Total shelf cost follows store count and flagged SKUs for being widely sold (11 of 19 kills). Per dollar of sales its rank correlation with velocity is -0.98, so that fix would flag slow sellers twice. Complexity had a -0.96 correlation with margin. The platform has no independent complexity field.
+- **Disclosed, not tuned:** The guard was added after CHP-PS-002 and CHP-PS-009 came out "kill". The page says so. Quartile cut-offs were not changed.
+- **Promotion:** the view's "annual_promo_cost" is the three-year window total; src/scoring/shelf.py divides by 3. Store counts and promotion totals in the snapshot come from an offline replay of the platform's fixed-seed generator (platform 703f54e); they reproduce the old shelf cost of all 50 SKUs to the cent. No database was read.
+- **Correction:** 36 SKUs are measurable for cannibalization and 14 are not. Earlier docs said 36 were zeroed as unmeasurable.
+- **Scope:** src/scoring, run_scoring.py, calibrate.py, sql, app, docs, client_mode.py
+- **Do not:** Score any measure without checking its correlation with the others first. Do not call the $400 store charge a cost; it is an assumption.
+
+---
+
 ## Reversed / Superseded
 
 [Nothing yet]

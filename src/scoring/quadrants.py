@@ -1,32 +1,31 @@
 """Quadrant assignment and weighted composite score for SKU rationalization.
 
 Quadrant rules (applied in order):
-  kill        — 2+ dimensions score <= 2
-  fix_or_kill — exactly 1 dimension scores <= 2
-  double_down — no red flags AND every dimension scores >= 4
-  maintain    — no red flags, but at least one dimension scores 3
+  kill        : 2+ dimensions score <= 2, unless the guard applies
+  fix_or_kill : exactly 1 dimension scores <= 2, or the guard applies
+  double_down : no red flags AND every dimension scores >= 4
+  maintain    : no red flags, but at least one dimension scores 3
+
+Guard: a SKU selling at or above the portfolio's median velocity (velocity
+score >= 4) is never kill. It was added after the three-measure result was
+seen, and the page says so.
 
 Weighted composite is computed in [1, 5] space using caller-supplied weights.
-Default weights (equal) are 0.20 per dimension.
+Default weights are equal.
 """
 
 from __future__ import annotations
 
-DEFAULT_WEIGHTS: dict[str, float] = {
-    "velocity": 0.20,
-    "contribution_margin": 0.20,
-    "shelf_space_cost": 0.20,
-    "production_complexity": 0.20,
-    "cannibalization_risk": 0.20,
-}
-
 _DIMENSIONS: tuple[str, ...] = (
     "velocity",
     "contribution_margin",
-    "shelf_space_cost",
-    "production_complexity",
     "cannibalization_risk",
 )
+
+DEFAULT_WEIGHTS: dict[str, float] = {d: 1 / len(_DIMENSIONS) for d in _DIMENSIONS}
+
+# Velocity score at which the guard applies: 4 means at or above the median.
+GUARD_VELOCITY_SCORE = 4
 
 
 def assign_quadrant(scores: dict[str, int | None]) -> str:
@@ -41,7 +40,7 @@ def assign_quadrant(scores: dict[str, int | None]) -> str:
         return "insufficient_data"
     red_flags = sum(1 for v in values if v <= 2)
     if red_flags >= 2:
-        return "kill"
+        return "fix_or_kill" if scores["velocity"] >= GUARD_VELOCITY_SCORE else "kill"
     if red_flags == 1:
         return "fix_or_kill"
     if min(values) >= 4:
@@ -59,6 +58,8 @@ def compute_weighted_score(
     returned rather than a misleading number.
     """
     w = weights if weights is not None else DEFAULT_WEIGHTS
+    if set(w) != set(_DIMENSIONS):
+        raise ValueError(f"weights must name exactly {list(_DIMENSIONS)} (got {sorted(w)})")
     total = sum(w.values())
     if abs(total - 1.0) > 0.01:
         raise ValueError(f"weights must sum to 1.0 (got {total:.4f})")

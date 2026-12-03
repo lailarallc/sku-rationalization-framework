@@ -8,23 +8,23 @@ A multi-dimensional SKU scoring and visualization framework for specialty food b
 
 Given a brand's Postgres data, the framework:
 
-1. Scores every SKU (1–5) across five dimensions: velocity, contribution margin, shelf-space cost, production complexity, and cannibalization risk
-2. Calibrates scoring thresholds from the portfolio's own p10/p25/p50/p75/p90 distributions — no arbitrary cutoffs (cannibalization is the one exception: its high/very-high cutoffs come from the pre-zeroing pairs distribution, where the metric is defined — see [docs/scoring_methodology.md](docs/scoring_methodology.md))
-3. Assigns each SKU to one of four action buckets — double down, maintain, fix or kill, or kill — based on red-flag counts, not a weighted average that can hide a fatal flaw
+1. Scores every SKU (1–5) across three dimensions: velocity, contribution margin, and cannibalization risk
+2. Calibrates scoring thresholds from the portfolio's own p10/p25/p50/p75/p90 distributions — so about a quarter of SKUs are flagged on each measure whatever the line looks like (see [docs/scoring_methodology.md](docs/scoring_methodology.md))
+3. Assigns each SKU to one of four action buckets — double down, maintain, fix or kill, or kill — based on red-flag counts, not a weighted average that can hide a fatal flaw; a SKU at or above median velocity is never labeled kill
 4. Exports a static JSON snapshot and serves an interactive demo with adjustable dimension weights, ranked charts, and click-through SKU detail
 
-The included Cinderhaven case study applies the framework to a 50-SKU portfolio across 6 retailers over a 3-year window. Result: 19 kill, 13 fix-or-kill, 15 maintain, 3 double down.
+The included Cinderhaven case study applies the framework to a 50-SKU portfolio across 6 retailers over a 3-year window. Result: 4 kill, 24 fix-or-kill, 16 maintain, 6 double down. Labels are relative to this portfolio: "kill" means "examine first", not "loses money". The data is synthetic.
 
 ## Why it matters
 
 Mid-size food brands routinely carry SKUs that earn less for their shelf space and production time than the rest of the line — but gut-feel portfolio reviews protect them. This framework replaces that debate with evidence:
 
 - A defensible, data-calibrated kill list instead of opinions about "brand-building" SKUs
-- Shelf-space cost made explicit, so slow movers can't hide behind gross margin
+- Shelf cost shown for information, with its $400-per-store assumption and sensitivity stated
 - Cannibalization measured (via a cross-sectional velocity proxy), so cutting a SKU doesn't silently transfer its problem to a sibling product
 - Adjustable weights in the demo let stakeholders stress-test the ranking live — bucket assignment stays fixed, so the conversation can't be gamed
 
-In the case study, 32 of 50 SKUs (64%) landed in kill or fix-or-kill — a typical outcome for portfolios that have grown by line extension.
+In the case study, 28 of 50 SKUs (56%) landed in kill or fix-or-kill. That is partly the quartile effect.
 
 ## Quick start
 
@@ -33,7 +33,7 @@ Requires Python 3.13+.
 ```bash
 pip install -r requirements.txt
 
-# Run the test suite (92 tests, no database needed)
+# Run the test suite (100 tests, no database needed)
 python -m pytest tests/ -v
 
 # View the demo locally (uses the committed data snapshot)
@@ -51,7 +51,8 @@ python scripts/calibrate.py
 
 # Score all SKUs and write data/cinderhaven_scored.json
 python run_scoring.py
-python run_scoring.py --weights vel=0.4,margin=0.3,shelf=0.1,complexity=0.1,cannibal=0.1
+python run_scoring.py --from-snapshot   # rescore the committed JSON, no database
+python run_scoring.py --weights vel=0.4,margin=0.4,cannibal=0.2
 ```
 
 ## Tech stack
@@ -59,7 +60,7 @@ python run_scoring.py --weights vel=0.4,margin=0.3,shelf=0.1,complexity=0.1,cann
 - **Scoring engine:** Python 3.13, `psycopg2`
 - **Data source:** Cinderhaven Postgres on Fly.io (dbt-modeled intermediate views)
 - **Demo tool:** Static HTML + Plotly.js 2.27 + Lailara Design System v2 (no build step)
-- **Tests:** pytest — 92 tests, including a canonical-regression suite guarding the scored JSON artifact
+- **Tests:** pytest — 100 tests, including a canonical-regression suite guarding the scored JSON artifact
 - **Deployment:** nginx (Docker) on Fly.io (`Dockerfile`, `fly.toml`)
 
 ## Project structure
@@ -68,8 +69,9 @@ python run_scoring.py --weights vel=0.4,margin=0.3,shelf=0.1,complexity=0.1,cann
 run_scoring.py            — CLI: query Postgres → score → export JSON
 scripts/calibrate.py      — writes percentile thresholds to src/scoring/constants.py
 src/scoring/
-  dimensions.py           — five pure scoring functions (score 1–5)
+  dimensions.py           — three pure scoring functions (score 1–5)
   quadrants.py            — bucket assignment (red-flag counts) + weighted composite
+  shelf.py                — shelf cost and break-even sensitivity (not scored)
   engine.py               — assembles all dimensions for one SKU
   constants.py            — auto-generated percentile thresholds
 app/                      — static demo (index.html, js/app.js, css/lailara.css)
@@ -95,7 +97,7 @@ The case study consumes the full Cinderhaven canonical dataset:
 This framework is the basis of Lailara LLC's SKU Portfolio Audit engagement, which delivers:
 
 - Full scored output for your portfolio
-- Kill list with quantified annual impact (shelf cost freed, minus the loaded contribution given up)
+- Examine-first list with the loaded contribution at stake for each SKU
 - Fix-or-kill action plan with one specific lever per SKU
 - Methodology doc and SQL queries for your internal team
 
@@ -114,7 +116,7 @@ python client_mode.py --config engagement.yml --input client-data/skus.csv \
 ```
 
 It scores each SKU with the **same engine** the demo uses (`score_sku`) across the
-five weighted dimensions and assigns a quadrant; SKUs missing too many dimensions
+three weighted dimensions and assigns a quadrant; SKUs missing too many dimensions
 are classed "Insufficient data", never guessed. Output to `client-output/`
 (gitignored): a branded, provenance-footed, DRAFT-watermarked
 `sku-rationalization-summary.html` + `summary.json`, or a Data Readiness Report if

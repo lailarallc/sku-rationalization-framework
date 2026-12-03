@@ -80,6 +80,23 @@ body {
   padding: 0 24px;
 }
 
+/* ─── Synthetic-data notice and reading notes ────────── */
+.synthetic-notice {
+  background: var(--chicago-95);
+  color: var(--navy);
+  font-size: 14px;
+  font-weight: 600;
+  text-align: center;
+  padding: 10px 24px;
+}
+.reading-notes__list {
+  padding-left: 20px;
+  font-size: 15px;
+  max-width: var(--ll-body-max-width, 720px);
+}
+.reading-notes__list li { margin-bottom: 8px; }
+.shelf-note { margin-top: 12px; }
+
 /* ─── Header ─────────────────────────────────────────── */
 .site-header {
   background: var(--canvas);

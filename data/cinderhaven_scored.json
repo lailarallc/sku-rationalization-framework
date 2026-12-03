@@ -1,20 +1,24 @@
 {
   "meta": {
     "source": "Cinderhaven Postgres (2023-2026 window)",
-    "scoring_version": "v1",
+    "scoring_version": "v2",
     "sku_count": 50,
     "quadrant_counts": {
-      "fix_or_kill": 13,
-      "kill": 19,
-      "double_down": 3,
-      "maintain": 15
+      "double_down": 6,
+      "maintain": 16,
+      "fix_or_kill": 24,
+      "kill": 4
     },
     "weights": {
-      "velocity": 0.2,
-      "contribution_margin": 0.2,
-      "shelf_space_cost": 0.2,
-      "production_complexity": 0.2,
-      "cannibalization_risk": 0.2
+      "velocity": 0.3333333333333333,
+      "contribution_margin": 0.3333333333333333,
+      "cannibalization_risk": 0.3333333333333333
+    },
+    "shelf_store_rate": 400,
+    "shelf_skus_losing_money": {
+      "100": 0,
+      "200": 8,
+      "400": 12
     },
     "methodology_note": "Cannibalization scored via proxy (cross-sectional velocity comparison). Loaded margins range 31% to 62%; scoring is portfolio-relative."
   },
@@ -25,25 +29,26 @@
       "raw": {
         "uspw": 16.567,
         "loaded_margin_pct": 0.5262,
-        "annual_shelf_space_cost": 157021.89,
-        "complexity_ratio": 0.2914,
         "cannibalization_risk": 0.0
       },
       "scores": {
         "velocity": 5,
         "contribution_margin": 4,
-        "shelf_space_cost": 1,
-        "production_complexity": 3,
         "cannibalization_risk": 5
       },
-      "weighted_score": 3.6,
-      "quadrant": "fix_or_kill",
+      "weighted_score": 4.6667,
+      "quadrant": "double_down",
       "weights_used": {
-        "velocity": 0.2,
-        "contribution_margin": 0.2,
-        "shelf_space_cost": 0.2,
-        "production_complexity": 0.2,
-        "cannibalization_risk": 0.2
+        "velocity": 0.3333333333333333,
+        "contribution_margin": 0.3333333333333333,
+        "cannibalization_risk": 0.3333333333333333
+      },
+      "shelf": {
+        "active_stores": 383,
+        "promo_total": 3821.89,
+        "annual_promo_cost": 1273.96,
+        "annual_shelf_cost": 154473.96,
+        "wholesale_price": 4.67
       }
     },
     {
@@ -52,25 +57,26 @@
       "raw": {
         "uspw": 18.6081,
         "loaded_margin_pct": 0.496,
-        "annual_shelf_space_cost": 161780.07,
-        "complexity_ratio": 0.3057,
         "cannibalization_risk": 0.0
       },
       "scores": {
         "velocity": 5,
         "contribution_margin": 3,
-        "shelf_space_cost": 1,
-        "production_complexity": 2,
         "cannibalization_risk": 5
       },
-      "weighted_score": 3.2,
-      "quadrant": "kill",
+      "weighted_score": 4.3333,
+      "quadrant": "maintain",
       "weights_used": {
-        "velocity": 0.2,
-        "contribution_margin": 0.2,
-        "shelf_space_cost": 0.2,
-        "production_complexity": 0.2,
-        "cannibalization_risk": 0.2
+        "velocity": 0.3333333333333333,
+        "contribution_margin": 0.3333333333333333,
+        "cannibalization_risk": 0.3333333333333333
+      },
+      "shelf": {
+        "active_stores": 378,
+        "promo_total": 10580.07,
+        "annual_promo_cost": 3526.69,
+        "annual_shelf_cost": 154726.69,
+        "wholesale_price": 3.89
       }
     },
     {
@@ -79,25 +85,26 @@
       "raw": {
         "uspw": 9.1995,
         "loaded_margin_pct": 0.5477,
-        "annual_shelf_space_cost": 57382.78,
-        "complexity_ratio": 0.2546,
         "cannibalization_risk": 0.0
       },
       "scores": {
         "velocity": 4,
         "contribution_margin": 4,
-        "shelf_space_cost": 4,
-        "production_complexity": 4,
         "cannibalization_risk": 5
       },
-      "weighted_score": 4.2,
+      "weighted_score": 4.3333,
       "quadrant": "double_down",
       "weights_used": {
-        "velocity": 0.2,
-        "contribution_margin": 0.2,
-        "shelf_space_cost": 0.2,
-        "production_complexity": 0.2,
-        "cannibalization_risk": 0.2
+        "velocity": 0.3333333333333333,
+        "contribution_margin": 0.3333333333333333,
+        "cannibalization_risk": 0.3333333333333333
+      },
+      "shelf": {
+        "active_stores": 108,
+        "promo_total": 14182.78,
+        "annual_promo_cost": 4727.59,
+        "annual_shelf_cost": 47927.59,
+        "wholesale_price": 3.63
       }
     },
     {
@@ -106,25 +113,26 @@
       "raw": {
         "uspw": 5.5186,
         "loaded_margin_pct": 0.5175,
-        "annual_shelf_space_cost": 78370.79,
-        "complexity_ratio": 0.2678,
         "cannibalization_risk": 0.0
       },
       "scores": {
         "velocity": 3,
         "contribution_margin": 3,
-        "shelf_space_cost": 3,
-        "production_complexity": 4,
         "cannibalization_risk": 5
       },
-      "weighted_score": 3.6,
+      "weighted_score": 3.6667,
       "quadrant": "maintain",
       "weights_used": {
-        "velocity": 0.2,
-        "contribution_margin": 0.2,
-        "shelf_space_cost": 0.2,
-        "production_complexity": 0.2,
-        "cannibalization_risk": 0.2
+        "velocity": 0.3333333333333333,
+        "contribution_margin": 0.3333333333333333,
+        "cannibalization_risk": 0.3333333333333333
+      },
+      "shelf": {
+        "active_stores": 178,
+        "promo_total": 7170.79,
+        "annual_promo_cost": 2390.26,
+        "annual_shelf_cost": 73590.26,
+        "wholesale_price": 4.15
       }
     },
     {
@@ -133,25 +141,26 @@
       "raw": {
         "uspw": 9.4495,
         "loaded_margin_pct": 0.4845,
-        "annual_shelf_space_cost": 84340.29,
-        "complexity_ratio": 0.2897,
         "cannibalization_risk": 0.0038
       },
       "scores": {
         "velocity": 4,
         "contribution_margin": 3,
-        "shelf_space_cost": 3,
-        "production_complexity": 3,
         "cannibalization_risk": 3
       },
-      "weighted_score": 3.2,
+      "weighted_score": 3.3333,
       "quadrant": "maintain",
       "weights_used": {
-        "velocity": 0.2,
-        "contribution_margin": 0.2,
-        "shelf_space_cost": 0.2,
-        "production_complexity": 0.2,
-        "cannibalization_risk": 0.2
+        "velocity": 0.3333333333333333,
+        "contribution_margin": 0.3333333333333333,
+        "cannibalization_risk": 0.3333333333333333
+      },
+      "shelf": {
+        "active_stores": 185,
+        "promo_total": 10340.29,
+        "annual_promo_cost": 3446.76,
+        "annual_shelf_cost": 77446.76,
+        "wholesale_price": 3.37
       }
     },
     {
@@ -160,25 +169,26 @@
       "raw": {
         "uspw": 20.9783,
         "loaded_margin_pct": 0.5185,
-        "annual_shelf_space_cost": 137893.32,
-        "complexity_ratio": 0.2723,
         "cannibalization_risk": 0.2162
       },
       "scores": {
         "velocity": 5,
         "contribution_margin": 3,
-        "shelf_space_cost": 2,
-        "production_complexity": 3,
         "cannibalization_risk": 1
       },
-      "weighted_score": 2.8,
-      "quadrant": "kill",
+      "weighted_score": 3.0,
+      "quadrant": "fix_or_kill",
       "weights_used": {
-        "velocity": 0.2,
-        "contribution_margin": 0.2,
-        "shelf_space_cost": 0.2,
-        "production_complexity": 0.2,
-        "cannibalization_risk": 0.2
+        "velocity": 0.3333333333333333,
+        "contribution_margin": 0.3333333333333333,
+        "cannibalization_risk": 0.3333333333333333
+      },
+      "shelf": {
+        "active_stores": 344,
+        "promo_total": 293.32,
+        "annual_promo_cost": 97.77,
+        "annual_shelf_cost": 137697.77,
+        "wholesale_price": 5.19
       }
     },
     {
@@ -187,25 +197,26 @@
       "raw": {
         "uspw": 8.9914,
         "loaded_margin_pct": 0.5213,
-        "annual_shelf_space_cost": 57078.29,
-        "complexity_ratio": 0.2733,
         "cannibalization_risk": 0.0
       },
       "scores": {
         "velocity": 4,
         "contribution_margin": 4,
-        "shelf_space_cost": 4,
-        "production_complexity": 3,
         "cannibalization_risk": 5
       },
-      "weighted_score": 4.0,
-      "quadrant": "maintain",
+      "weighted_score": 4.3333,
+      "quadrant": "double_down",
       "weights_used": {
-        "velocity": 0.2,
-        "contribution_margin": 0.2,
-        "shelf_space_cost": 0.2,
-        "production_complexity": 0.2,
-        "cannibalization_risk": 0.2
+        "velocity": 0.3333333333333333,
+        "contribution_margin": 0.3333333333333333,
+        "cannibalization_risk": 0.3333333333333333
+      },
+      "shelf": {
+        "active_stores": 132,
+        "promo_total": 4278.29,
+        "annual_promo_cost": 1426.1,
+        "annual_shelf_cost": 54226.1,
+        "wholesale_price": 4.41
       }
     },
     {
@@ -214,25 +225,26 @@
       "raw": {
         "uspw": 4.3068,
         "loaded_margin_pct": 0.5247,
-        "annual_shelf_space_cost": 30068.97,
-        "complexity_ratio": 0.2461,
         "cannibalization_risk": 0.0
       },
       "scores": {
         "velocity": 2,
         "contribution_margin": 4,
-        "shelf_space_cost": 5,
-        "production_complexity": 5,
         "cannibalization_risk": 5
       },
-      "weighted_score": 4.2,
+      "weighted_score": 3.6667,
       "quadrant": "fix_or_kill",
       "weights_used": {
-        "velocity": 0.2,
-        "contribution_margin": 0.2,
-        "shelf_space_cost": 0.2,
-        "production_complexity": 0.2,
-        "cannibalization_risk": 0.2
+        "velocity": 0.3333333333333333,
+        "contribution_margin": 0.3333333333333333,
+        "cannibalization_risk": 0.3333333333333333
+      },
+      "shelf": {
+        "active_stores": 67,
+        "promo_total": 3268.97,
+        "annual_promo_cost": 1089.66,
+        "annual_shelf_cost": 27889.66,
+        "wholesale_price": 3.63
       }
     },
     {
@@ -241,25 +253,26 @@
       "raw": {
         "uspw": 25.0855,
         "loaded_margin_pct": 0.4631,
-        "annual_shelf_space_cost": 22519.02,
-        "complexity_ratio": 0.3086,
         "cannibalization_risk": 0.0
       },
       "scores": {
         "velocity": 5,
         "contribution_margin": 2,
-        "shelf_space_cost": 5,
-        "production_complexity": 2,
         "cannibalization_risk": 5
       },
-      "weighted_score": 3.8,
-      "quadrant": "kill",
+      "weighted_score": 4.0,
+      "quadrant": "fix_or_kill",
       "weights_used": {
-        "velocity": 0.2,
-        "contribution_margin": 0.2,
-        "shelf_space_cost": 0.2,
-        "production_complexity": 0.2,
-        "cannibalization_risk": 0.2
+        "velocity": 0.3333333333333333,
+        "contribution_margin": 0.3333333333333333,
+        "cannibalization_risk": 0.3333333333333333
+      },
+      "shelf": {
+        "active_stores": 47,
+        "promo_total": 3719.02,
+        "annual_promo_cost": 1239.67,
+        "annual_shelf_cost": 20039.67,
+        "wholesale_price": 6.23
       }
     },
     {
@@ -268,25 +281,26 @@
       "raw": {
         "uspw": 9.9323,
         "loaded_margin_pct": 0.507,
-        "annual_shelf_space_cost": 88574.47,
-        "complexity_ratio": 0.3015,
         "cannibalization_risk": 0.0
       },
       "scores": {
         "velocity": 4,
         "contribution_margin": 3,
-        "shelf_space_cost": 3,
-        "production_complexity": 2,
         "cannibalization_risk": 5
       },
-      "weighted_score": 3.4,
-      "quadrant": "fix_or_kill",
+      "weighted_score": 4.0,
+      "quadrant": "maintain",
       "weights_used": {
-        "velocity": 0.2,
-        "contribution_margin": 0.2,
-        "shelf_space_cost": 0.2,
-        "production_complexity": 0.2,
-        "cannibalization_risk": 0.2
+        "velocity": 0.3333333333333333,
+        "contribution_margin": 0.3333333333333333,
+        "cannibalization_risk": 0.3333333333333333
+      },
+      "shelf": {
+        "active_stores": 199,
+        "promo_total": 8974.47,
+        "annual_promo_cost": 2991.49,
+        "annual_shelf_cost": 82591.49,
+        "wholesale_price": 4.41
       }
     },
     {
@@ -295,25 +309,26 @@
       "raw": {
         "uspw": 8.4689,
         "loaded_margin_pct": 0.5224,
-        "annual_shelf_space_cost": 60606.53,
-        "complexity_ratio": 0.2578,
         "cannibalization_risk": 0.1158
       },
       "scores": {
         "velocity": 4,
         "contribution_margin": 4,
-        "shelf_space_cost": 4,
-        "production_complexity": 4,
         "cannibalization_risk": 2
       },
-      "weighted_score": 3.6,
+      "weighted_score": 3.3333,
       "quadrant": "fix_or_kill",
       "weights_used": {
-        "velocity": 0.2,
-        "contribution_margin": 0.2,
-        "shelf_space_cost": 0.2,
-        "production_complexity": 0.2,
-        "cannibalization_risk": 0.2
+        "velocity": 0.3333333333333333,
+        "contribution_margin": 0.3333333333333333,
+        "cannibalization_risk": 0.3333333333333333
+      },
+      "shelf": {
+        "active_stores": 149,
+        "promo_total": 1006.53,
+        "annual_promo_cost": 335.51,
+        "annual_shelf_cost": 59935.51,
+        "wholesale_price": 4.15
       }
     },
     {
@@ -322,25 +337,26 @@
       "raw": {
         "uspw": 12.0499,
         "loaded_margin_pct": 0.5158,
-        "annual_shelf_space_cost": 100911.88,
-        "complexity_ratio": 0.2662,
         "cannibalization_risk": 0.0
       },
       "scores": {
         "velocity": 4,
         "contribution_margin": 3,
-        "shelf_space_cost": 3,
-        "production_complexity": 4,
         "cannibalization_risk": 5
       },
-      "weighted_score": 3.8,
+      "weighted_score": 4.0,
       "quadrant": "maintain",
       "weights_used": {
-        "velocity": 0.2,
-        "contribution_margin": 0.2,
-        "shelf_space_cost": 0.2,
-        "production_complexity": 0.2,
-        "cannibalization_risk": 0.2
+        "velocity": 0.3333333333333333,
+        "contribution_margin": 0.3333333333333333,
+        "cannibalization_risk": 0.3333333333333333
+      },
+      "shelf": {
+        "active_stores": 229,
+        "promo_total": 9311.88,
+        "annual_promo_cost": 3103.96,
+        "annual_shelf_cost": 94703.96,
+        "wholesale_price": 4.41
       }
     },
     {
@@ -349,25 +365,26 @@
       "raw": {
         "uspw": 2.4431,
         "loaded_margin_pct": 0.5689,
-        "annual_shelf_space_cost": 132738.86,
-        "complexity_ratio": 0.2386,
         "cannibalization_risk": 0.0
       },
       "scores": {
         "velocity": 2,
         "contribution_margin": 5,
-        "shelf_space_cost": 2,
-        "production_complexity": 5,
         "cannibalization_risk": 5
       },
-      "weighted_score": 3.8,
-      "quadrant": "kill",
+      "weighted_score": 4.0,
+      "quadrant": "fix_or_kill",
       "weights_used": {
-        "velocity": 0.2,
-        "contribution_margin": 0.2,
-        "shelf_space_cost": 0.2,
-        "production_complexity": 0.2,
-        "cannibalization_risk": 0.2
+        "velocity": 0.3333333333333333,
+        "contribution_margin": 0.3333333333333333,
+        "cannibalization_risk": 0.3333333333333333
+      },
+      "shelf": {
+        "active_stores": 318,
+        "promo_total": 5538.86,
+        "annual_promo_cost": 1846.29,
+        "annual_shelf_cost": 129046.29,
+        "wholesale_price": 2.85
       }
     },
     {
@@ -376,25 +393,26 @@
       "raw": {
         "uspw": 2.0213,
         "loaded_margin_pct": 0.6066,
-        "annual_shelf_space_cost": 121388.03,
-        "complexity_ratio": 0.2285,
         "cannibalization_risk": 0.0951
       },
       "scores": {
         "velocity": 2,
         "contribution_margin": 5,
-        "shelf_space_cost": 2,
-        "production_complexity": 5,
         "cannibalization_risk": 2
       },
-      "weighted_score": 3.2,
+      "weighted_score": 3.0,
       "quadrant": "kill",
       "weights_used": {
-        "velocity": 0.2,
-        "contribution_margin": 0.2,
-        "shelf_space_cost": 0.2,
-        "production_complexity": 0.2,
-        "cannibalization_risk": 0.2
+        "velocity": 0.3333333333333333,
+        "contribution_margin": 0.3333333333333333,
+        "cannibalization_risk": 0.3333333333333333
+      },
+      "shelf": {
+        "active_stores": 294,
+        "promo_total": 3788.03,
+        "annual_promo_cost": 1262.68,
+        "annual_shelf_cost": 118862.68,
+        "wholesale_price": 2.59
       }
     },
     {
@@ -403,25 +421,26 @@
       "raw": {
         "uspw": 21.6801,
         "loaded_margin_pct": 0.4731,
-        "annual_shelf_space_cost": 21454.89,
-        "complexity_ratio": 0.2953,
         "cannibalization_risk": 0.0
       },
       "scores": {
         "velocity": 5,
         "contribution_margin": 2,
-        "shelf_space_cost": 5,
-        "production_complexity": 3,
         "cannibalization_risk": 5
       },
       "weighted_score": 4.0,
       "quadrant": "fix_or_kill",
       "weights_used": {
-        "velocity": 0.2,
-        "contribution_margin": 0.2,
-        "shelf_space_cost": 0.2,
-        "production_complexity": 0.2,
-        "cannibalization_risk": 0.2
+        "velocity": 0.3333333333333333,
+        "contribution_margin": 0.3333333333333333,
+        "cannibalization_risk": 0.3333333333333333
+      },
+      "shelf": {
+        "active_stores": 47,
+        "promo_total": 2654.89,
+        "annual_promo_cost": 884.96,
+        "annual_shelf_cost": 19684.96,
+        "wholesale_price": 5.19
       }
     },
     {
@@ -430,25 +449,26 @@
       "raw": {
         "uspw": 2.0089,
         "loaded_margin_pct": 0.5564,
-        "annual_shelf_space_cost": 21927.97,
-        "complexity_ratio": 0.2419,
         "cannibalization_risk": 0.0
       },
       "scores": {
         "velocity": 1,
         "contribution_margin": 5,
-        "shelf_space_cost": 5,
-        "production_complexity": 5,
         "cannibalization_risk": 5
       },
-      "weighted_score": 4.2,
+      "weighted_score": 3.6667,
       "quadrant": "fix_or_kill",
       "weights_used": {
-        "velocity": 0.2,
-        "contribution_margin": 0.2,
-        "shelf_space_cost": 0.2,
-        "production_complexity": 0.2,
-        "cannibalization_risk": 0.2
+        "velocity": 0.3333333333333333,
+        "contribution_margin": 0.3333333333333333,
+        "cannibalization_risk": 0.3333333333333333
+      },
+      "shelf": {
+        "active_stores": 45,
+        "promo_total": 3927.97,
+        "annual_promo_cost": 1309.32,
+        "annual_shelf_cost": 19309.32,
+        "wholesale_price": 3.37
       }
     },
     {
@@ -457,25 +477,26 @@
       "raw": {
         "uspw": 17.3336,
         "loaded_margin_pct": 0.4583,
-        "annual_shelf_space_cost": 127489.37,
-        "complexity_ratio": 0.3159,
         "cannibalization_risk": 0.0
       },
       "scores": {
         "velocity": 5,
         "contribution_margin": 2,
-        "shelf_space_cost": 2,
-        "production_complexity": 2,
         "cannibalization_risk": 5
       },
-      "weighted_score": 3.2,
-      "quadrant": "kill",
+      "weighted_score": 4.0,
+      "quadrant": "fix_or_kill",
       "weights_used": {
-        "velocity": 0.2,
-        "contribution_margin": 0.2,
-        "shelf_space_cost": 0.2,
-        "production_complexity": 0.2,
-        "cannibalization_risk": 0.2
+        "velocity": 0.3333333333333333,
+        "contribution_margin": 0.3333333333333333,
+        "cannibalization_risk": 0.3333333333333333
+      },
+      "shelf": {
+        "active_stores": 287,
+        "promo_total": 12689.37,
+        "annual_promo_cost": 4229.79,
+        "annual_shelf_cost": 119029.79,
+        "wholesale_price": 4.67
       }
     },
     {
@@ -484,25 +505,26 @@
       "raw": {
         "uspw": 5.8169,
         "loaded_margin_pct": 0.5299,
-        "annual_shelf_space_cost": 51213.29,
-        "complexity_ratio": 0.2657,
         "cannibalization_risk": 0.0
       },
       "scores": {
         "velocity": 3,
         "contribution_margin": 4,
-        "shelf_space_cost": 4,
-        "production_complexity": 4,
         "cannibalization_risk": 5
       },
       "weighted_score": 4.0,
       "quadrant": "maintain",
       "weights_used": {
-        "velocity": 0.2,
-        "contribution_margin": 0.2,
-        "shelf_space_cost": 0.2,
-        "production_complexity": 0.2,
-        "cannibalization_risk": 0.2
+        "velocity": 0.3333333333333333,
+        "contribution_margin": 0.3333333333333333,
+        "cannibalization_risk": 0.3333333333333333
+      },
+      "shelf": {
+        "active_stores": 127,
+        "promo_total": 413.29,
+        "annual_promo_cost": 137.76,
+        "annual_shelf_cost": 50937.76,
+        "wholesale_price": 3.89
       }
     },
     {
@@ -511,25 +533,26 @@
       "raw": {
         "uspw": 2.8428,
         "loaded_margin_pct": 0.5681,
-        "annual_shelf_space_cost": 36486.01,
-        "complexity_ratio": 0.2487,
         "cannibalization_risk": 0.2832
       },
       "scores": {
         "velocity": 2,
         "contribution_margin": 5,
-        "shelf_space_cost": 5,
-        "production_complexity": 4,
         "cannibalization_risk": 1
       },
-      "weighted_score": 3.4,
+      "weighted_score": 2.6667,
       "quadrant": "kill",
       "weights_used": {
-        "velocity": 0.2,
-        "contribution_margin": 0.2,
-        "shelf_space_cost": 0.2,
-        "production_complexity": 0.2,
-        "cannibalization_risk": 0.2
+        "velocity": 0.3333333333333333,
+        "contribution_margin": 0.3333333333333333,
+        "cannibalization_risk": 0.3333333333333333
+      },
+      "shelf": {
+        "active_stores": 72,
+        "promo_total": 7686.01,
+        "annual_promo_cost": 2562.0,
+        "annual_shelf_cost": 31362.0,
+        "wholesale_price": 3.11
       }
     },
     {
@@ -538,25 +561,26 @@
       "raw": {
         "uspw": 8.1988,
         "loaded_margin_pct": 0.4769,
-        "annual_shelf_space_cost": 74972.75,
-        "complexity_ratio": 0.3077,
         "cannibalization_risk": 0.0
       },
       "scores": {
         "velocity": 3,
         "contribution_margin": 2,
-        "shelf_space_cost": 3,
-        "production_complexity": 2,
         "cannibalization_risk": 5
       },
-      "weighted_score": 3.0,
-      "quadrant": "kill",
+      "weighted_score": 3.3333,
+      "quadrant": "fix_or_kill",
       "weights_used": {
-        "velocity": 0.2,
-        "contribution_margin": 0.2,
-        "shelf_space_cost": 0.2,
-        "production_complexity": 0.2,
-        "cannibalization_risk": 0.2
+        "velocity": 0.3333333333333333,
+        "contribution_margin": 0.3333333333333333,
+        "cannibalization_risk": 0.3333333333333333
+      },
+      "shelf": {
+        "active_stores": 166,
+        "promo_total": 8572.75,
+        "annual_promo_cost": 2857.58,
+        "annual_shelf_cost": 69257.58,
+        "wholesale_price": 4.93
       }
     },
     {
@@ -565,25 +589,26 @@
       "raw": {
         "uspw": 9.3996,
         "loaded_margin_pct": 0.552,
-        "annual_shelf_space_cost": 67087.76,
-        "complexity_ratio": 0.2471,
         "cannibalization_risk": 0.0
       },
       "scores": {
         "velocity": 4,
         "contribution_margin": 4,
-        "shelf_space_cost": 4,
-        "production_complexity": 5,
         "cannibalization_risk": 5
       },
-      "weighted_score": 4.4,
+      "weighted_score": 4.3333,
       "quadrant": "double_down",
       "weights_used": {
-        "velocity": 0.2,
-        "contribution_margin": 0.2,
-        "shelf_space_cost": 0.2,
-        "production_complexity": 0.2,
-        "cannibalization_risk": 0.2
+        "velocity": 0.3333333333333333,
+        "contribution_margin": 0.3333333333333333,
+        "cannibalization_risk": 0.3333333333333333
+      },
+      "shelf": {
+        "active_stores": 145,
+        "promo_total": 9087.76,
+        "annual_promo_cost": 3029.25,
+        "annual_shelf_cost": 61029.25,
+        "wholesale_price": 3.11
       }
     },
     {
@@ -592,25 +617,26 @@
       "raw": {
         "uspw": 17.0099,
         "loaded_margin_pct": 0.4317,
-        "annual_shelf_space_cost": 172986.36,
-        "complexity_ratio": 0.3413,
         "cannibalization_risk": 0.249
       },
       "scores": {
         "velocity": 5,
         "contribution_margin": 1,
-        "shelf_space_cost": 1,
-        "production_complexity": 1,
         "cannibalization_risk": 1
       },
-      "weighted_score": 1.8,
-      "quadrant": "kill",
+      "weighted_score": 2.3333,
+      "quadrant": "fix_or_kill",
       "weights_used": {
-        "velocity": 0.2,
-        "contribution_margin": 0.2,
-        "shelf_space_cost": 0.2,
-        "production_complexity": 0.2,
-        "cannibalization_risk": 0.2
+        "velocity": 0.3333333333333333,
+        "contribution_margin": 0.3333333333333333,
+        "cannibalization_risk": 0.3333333333333333
+      },
+      "shelf": {
+        "active_stores": 397,
+        "promo_total": 14186.36,
+        "annual_promo_cost": 4728.79,
+        "annual_shelf_cost": 163528.79,
+        "wholesale_price": 5.19
       }
     },
     {
@@ -619,25 +645,26 @@
       "raw": {
         "uspw": 4.5841,
         "loaded_margin_pct": 0.5416,
-        "annual_shelf_space_cost": 74557.64,
-        "complexity_ratio": 0.2527,
         "cannibalization_risk": 0.0
       },
       "scores": {
         "velocity": 3,
         "contribution_margin": 4,
-        "shelf_space_cost": 4,
-        "production_complexity": 4,
         "cannibalization_risk": 5
       },
       "weighted_score": 4.0,
       "quadrant": "maintain",
       "weights_used": {
-        "velocity": 0.2,
-        "contribution_margin": 0.2,
-        "shelf_space_cost": 0.2,
-        "production_complexity": 0.2,
-        "cannibalization_risk": 0.2
+        "velocity": 0.3333333333333333,
+        "contribution_margin": 0.3333333333333333,
+        "cannibalization_risk": 0.3333333333333333
+      },
+      "shelf": {
+        "active_stores": 163,
+        "promo_total": 9357.64,
+        "annual_promo_cost": 3119.21,
+        "annual_shelf_cost": 68319.21,
+        "wholesale_price": 3.37
       }
     },
     {
@@ -646,25 +673,26 @@
       "raw": {
         "uspw": 17.5118,
         "loaded_margin_pct": 0.3097,
-        "annual_shelf_space_cost": 25440.01,
-        "complexity_ratio": 0.4034,
         "cannibalization_risk": 0.0
       },
       "scores": {
         "velocity": 5,
         "contribution_margin": 1,
-        "shelf_space_cost": 5,
-        "production_complexity": 1,
         "cannibalization_risk": 5
       },
-      "weighted_score": 3.4,
-      "quadrant": "kill",
+      "weighted_score": 3.6667,
+      "quadrant": "fix_or_kill",
       "weights_used": {
-        "velocity": 0.2,
-        "contribution_margin": 0.2,
-        "shelf_space_cost": 0.2,
-        "production_complexity": 0.2,
-        "cannibalization_risk": 0.2
+        "velocity": 0.3333333333333333,
+        "contribution_margin": 0.3333333333333333,
+        "cannibalization_risk": 0.3333333333333333
+      },
+      "shelf": {
+        "active_stores": 31,
+        "promo_total": 13040.01,
+        "annual_promo_cost": 4346.67,
+        "annual_shelf_cost": 16746.67,
+        "wholesale_price": 6.75
       }
     },
     {
@@ -673,25 +701,26 @@
       "raw": {
         "uspw": 2.2828,
         "loaded_margin_pct": 0.6184,
-        "annual_shelf_space_cost": 138213.04,
-        "complexity_ratio": 0.2244,
         "cannibalization_risk": 0.0
       },
       "scores": {
         "velocity": 2,
         "contribution_margin": 5,
-        "shelf_space_cost": 1,
-        "production_complexity": 5,
         "cannibalization_risk": 5
       },
-      "weighted_score": 3.6,
-      "quadrant": "kill",
+      "weighted_score": 4.0,
+      "quadrant": "fix_or_kill",
       "weights_used": {
-        "velocity": 0.2,
-        "contribution_margin": 0.2,
-        "shelf_space_cost": 0.2,
-        "production_complexity": 0.2,
-        "cannibalization_risk": 0.2
+        "velocity": 0.3333333333333333,
+        "contribution_margin": 0.3333333333333333,
+        "cannibalization_risk": 0.3333333333333333
+      },
+      "shelf": {
+        "active_stores": 322,
+        "promo_total": 9413.04,
+        "annual_promo_cost": 3137.68,
+        "annual_shelf_cost": 131937.68,
+        "wholesale_price": 2.59
       }
     },
     {
@@ -700,25 +729,26 @@
       "raw": {
         "uspw": 1.8389,
         "loaded_margin_pct": 0.6098,
-        "annual_shelf_space_cost": 139543.36,
-        "complexity_ratio": 0.2277,
         "cannibalization_risk": 0.0691
       },
       "scores": {
         "velocity": 1,
         "contribution_margin": 5,
-        "shelf_space_cost": 1,
-        "production_complexity": 5,
         "cannibalization_risk": 3
       },
       "weighted_score": 3.0,
-      "quadrant": "kill",
+      "quadrant": "fix_or_kill",
       "weights_used": {
-        "velocity": 0.2,
-        "contribution_margin": 0.2,
-        "shelf_space_cost": 0.2,
-        "production_complexity": 0.2,
-        "cannibalization_risk": 0.2
+        "velocity": 0.3333333333333333,
+        "contribution_margin": 0.3333333333333333,
+        "cannibalization_risk": 0.3333333333333333
+      },
+      "shelf": {
+        "active_stores": 314,
+        "promo_total": 13943.36,
+        "annual_promo_cost": 4647.79,
+        "annual_shelf_cost": 130247.79,
+        "wholesale_price": 2.85
       }
     },
     {
@@ -727,25 +757,26 @@
       "raw": {
         "uspw": 6.7299,
         "loaded_margin_pct": 0.6241,
-        "annual_shelf_space_cost": 72238.05,
-        "complexity_ratio": 0.217,
         "cannibalization_risk": 0.0
       },
       "scores": {
         "velocity": 3,
         "contribution_margin": 5,
-        "shelf_space_cost": 4,
-        "production_complexity": 5,
         "cannibalization_risk": 5
       },
-      "weighted_score": 4.4,
+      "weighted_score": 4.3333,
       "quadrant": "maintain",
       "weights_used": {
-        "velocity": 0.2,
-        "contribution_margin": 0.2,
-        "shelf_space_cost": 0.2,
-        "production_complexity": 0.2,
-        "cannibalization_risk": 0.2
+        "velocity": 0.3333333333333333,
+        "contribution_margin": 0.3333333333333333,
+        "cannibalization_risk": 0.3333333333333333
+      },
+      "shelf": {
+        "active_stores": 178,
+        "promo_total": 1038.05,
+        "annual_promo_cost": 346.02,
+        "annual_shelf_cost": 71546.02,
+        "wholesale_price": 3.11
       }
     },
     {
@@ -754,25 +785,26 @@
       "raw": {
         "uspw": 1.6381,
         "loaded_margin_pct": 0.5958,
-        "annual_shelf_space_cost": 122654.0,
-        "complexity_ratio": 0.2294,
         "cannibalization_risk": 0.0
       },
       "scores": {
         "velocity": 1,
         "contribution_margin": 5,
-        "shelf_space_cost": 2,
-        "production_complexity": 5,
         "cannibalization_risk": 5
       },
-      "weighted_score": 3.6,
-      "quadrant": "kill",
+      "weighted_score": 3.6667,
+      "quadrant": "fix_or_kill",
       "weights_used": {
-        "velocity": 0.2,
-        "contribution_margin": 0.2,
-        "shelf_space_cost": 0.2,
-        "production_complexity": 0.2,
-        "cannibalization_risk": 0.2
+        "velocity": 0.3333333333333333,
+        "contribution_margin": 0.3333333333333333,
+        "cannibalization_risk": 0.3333333333333333
+      },
+      "shelf": {
+        "active_stores": 287,
+        "promo_total": 7854.0,
+        "annual_promo_cost": 2618.0,
+        "annual_shelf_cost": 117418.0,
+        "wholesale_price": 2.33
       }
     },
     {
@@ -781,25 +813,26 @@
       "raw": {
         "uspw": 13.8001,
         "loaded_margin_pct": 0.394,
-        "annual_shelf_space_cost": 133834.26,
-        "complexity_ratio": 0.342,
         "cannibalization_risk": 0.2499
       },
       "scores": {
         "velocity": 5,
         "contribution_margin": 1,
-        "shelf_space_cost": 2,
-        "production_complexity": 1,
         "cannibalization_risk": 1
       },
-      "weighted_score": 2.0,
-      "quadrant": "kill",
+      "weighted_score": 2.3333,
+      "quadrant": "fix_or_kill",
       "weights_used": {
-        "velocity": 0.2,
-        "contribution_margin": 0.2,
-        "shelf_space_cost": 0.2,
-        "production_complexity": 0.2,
-        "cannibalization_risk": 0.2
+        "velocity": 0.3333333333333333,
+        "contribution_margin": 0.3333333333333333,
+        "cannibalization_risk": 0.3333333333333333
+      },
+      "shelf": {
+        "active_stores": 330,
+        "promo_total": 1834.26,
+        "annual_promo_cost": 611.42,
+        "annual_shelf_cost": 132611.42,
+        "wholesale_price": 5.97
       }
     },
     {
@@ -808,25 +841,26 @@
       "raw": {
         "uspw": 5.1704,
         "loaded_margin_pct": 0.448,
-        "annual_shelf_space_cost": 88165.97,
-        "complexity_ratio": 0.3154,
         "cannibalization_risk": 0.0
       },
       "scores": {
         "velocity": 3,
         "contribution_margin": 2,
-        "shelf_space_cost": 3,
-        "production_complexity": 2,
         "cannibalization_risk": 5
       },
-      "weighted_score": 3.0,
-      "quadrant": "kill",
+      "weighted_score": 3.3333,
+      "quadrant": "fix_or_kill",
       "weights_used": {
-        "velocity": 0.2,
-        "contribution_margin": 0.2,
-        "shelf_space_cost": 0.2,
-        "production_complexity": 0.2,
-        "cannibalization_risk": 0.2
+        "velocity": 0.3333333333333333,
+        "contribution_margin": 0.3333333333333333,
+        "cannibalization_risk": 0.3333333333333333
+      },
+      "shelf": {
+        "active_stores": 214,
+        "promo_total": 2565.97,
+        "annual_promo_cost": 855.32,
+        "annual_shelf_cost": 86455.32,
+        "wholesale_price": 4.15
       }
     },
     {
@@ -835,25 +869,26 @@
       "raw": {
         "uspw": 16.0372,
         "loaded_margin_pct": 0.5563,
-        "annual_shelf_space_cost": 127271.04,
-        "complexity_ratio": 0.2489,
         "cannibalization_risk": 0.0242
       },
       "scores": {
         "velocity": 5,
         "contribution_margin": 4,
-        "shelf_space_cost": 2,
-        "production_complexity": 4,
         "cannibalization_risk": 3
       },
-      "weighted_score": 3.6,
-      "quadrant": "fix_or_kill",
+      "weighted_score": 4.0,
+      "quadrant": "maintain",
       "weights_used": {
-        "velocity": 0.2,
-        "contribution_margin": 0.2,
-        "shelf_space_cost": 0.2,
-        "production_complexity": 0.2,
-        "cannibalization_risk": 0.2
+        "velocity": 0.3333333333333333,
+        "contribution_margin": 0.3333333333333333,
+        "cannibalization_risk": 0.3333333333333333
+      },
+      "shelf": {
+        "active_stores": 293,
+        "promo_total": 10071.04,
+        "annual_promo_cost": 3357.01,
+        "annual_shelf_cost": 120557.01,
+        "wholesale_price": 3.63
       }
     },
     {
@@ -862,25 +897,26 @@
       "raw": {
         "uspw": 12.6262,
         "loaded_margin_pct": 0.5405,
-        "annual_shelf_space_cost": 66331.98,
-        "complexity_ratio": 0.2678,
         "cannibalization_risk": 0.0
       },
       "scores": {
         "velocity": 4,
         "contribution_margin": 4,
-        "shelf_space_cost": 4,
-        "production_complexity": 4,
         "cannibalization_risk": 5
       },
-      "weighted_score": 4.2,
+      "weighted_score": 4.3333,
       "quadrant": "double_down",
       "weights_used": {
-        "velocity": 0.2,
-        "contribution_margin": 0.2,
-        "shelf_space_cost": 0.2,
-        "production_complexity": 0.2,
-        "cannibalization_risk": 0.2
+        "velocity": 0.3333333333333333,
+        "contribution_margin": 0.3333333333333333,
+        "cannibalization_risk": 0.3333333333333333
+      },
+      "shelf": {
+        "active_stores": 161,
+        "promo_total": 1931.98,
+        "annual_promo_cost": 643.99,
+        "annual_shelf_cost": 65043.99,
+        "wholesale_price": 4.15
       }
     },
     {
@@ -889,25 +925,26 @@
       "raw": {
         "uspw": 25.1397,
         "loaded_margin_pct": 0.4955,
-        "annual_shelf_space_cost": 30004.75,
-        "complexity_ratio": 0.2909,
         "cannibalization_risk": 0.0
       },
       "scores": {
         "velocity": 5,
         "contribution_margin": 3,
-        "shelf_space_cost": 5,
-        "production_complexity": 3,
         "cannibalization_risk": 5
       },
-      "weighted_score": 4.2,
+      "weighted_score": 4.3333,
       "quadrant": "maintain",
       "weights_used": {
-        "velocity": 0.2,
-        "contribution_margin": 0.2,
-        "shelf_space_cost": 0.2,
-        "production_complexity": 0.2,
-        "cannibalization_risk": 0.2
+        "velocity": 0.3333333333333333,
+        "contribution_margin": 0.3333333333333333,
+        "cannibalization_risk": 0.3333333333333333
+      },
+      "shelf": {
+        "active_stores": 52,
+        "promo_total": 9204.75,
+        "annual_promo_cost": 3068.25,
+        "annual_shelf_cost": 23868.25,
+        "wholesale_price": 4.41
       }
     },
     {
@@ -916,25 +953,26 @@
       "raw": {
         "uspw": 1.6011,
         "loaded_margin_pct": 0.6044,
-        "annual_shelf_space_cost": 112686.11,
-        "complexity_ratio": 0.2365,
         "cannibalization_risk": 0.0739
       },
       "scores": {
         "velocity": 1,
         "contribution_margin": 5,
-        "shelf_space_cost": 3,
-        "production_complexity": 5,
         "cannibalization_risk": 3
       },
-      "weighted_score": 3.4,
+      "weighted_score": 3.0,
       "quadrant": "fix_or_kill",
       "weights_used": {
-        "velocity": 0.2,
-        "contribution_margin": 0.2,
-        "shelf_space_cost": 0.2,
-        "production_complexity": 0.2,
-        "cannibalization_risk": 0.2
+        "velocity": 0.3333333333333333,
+        "contribution_margin": 0.3333333333333333,
+        "cannibalization_risk": 0.3333333333333333
+      },
+      "shelf": {
+        "active_stores": 266,
+        "promo_total": 6286.11,
+        "annual_promo_cost": 2095.37,
+        "annual_shelf_cost": 108495.37,
+        "wholesale_price": 2.59
       }
     },
     {
@@ -943,25 +981,26 @@
       "raw": {
         "uspw": 6.2658,
         "loaded_margin_pct": 0.608,
-        "annual_shelf_space_cost": 62396.63,
-        "complexity_ratio": 0.2168,
         "cannibalization_risk": 0.1946
       },
       "scores": {
         "velocity": 3,
         "contribution_margin": 5,
-        "shelf_space_cost": 4,
-        "production_complexity": 5,
         "cannibalization_risk": 2
       },
-      "weighted_score": 3.8,
+      "weighted_score": 3.3333,
       "quadrant": "fix_or_kill",
       "weights_used": {
-        "velocity": 0.2,
-        "contribution_margin": 0.2,
-        "shelf_space_cost": 0.2,
-        "production_complexity": 0.2,
-        "cannibalization_risk": 0.2
+        "velocity": 0.3333333333333333,
+        "contribution_margin": 0.3333333333333333,
+        "cannibalization_risk": 0.3333333333333333
+      },
+      "shelf": {
+        "active_stores": 147,
+        "promo_total": 3596.63,
+        "annual_promo_cost": 1198.88,
+        "annual_shelf_cost": 59998.88,
+        "wholesale_price": 2.85
       }
     },
     {
@@ -970,25 +1009,26 @@
       "raw": {
         "uspw": 9.9558,
         "loaded_margin_pct": 0.5392,
-        "annual_shelf_space_cost": 88188.63,
-        "complexity_ratio": 0.2737,
         "cannibalization_risk": 0.0
       },
       "scores": {
         "velocity": 4,
         "contribution_margin": 4,
-        "shelf_space_cost": 3,
-        "production_complexity": 3,
         "cannibalization_risk": 5
       },
-      "weighted_score": 3.8,
-      "quadrant": "maintain",
+      "weighted_score": 4.3333,
+      "quadrant": "double_down",
       "weights_used": {
-        "velocity": 0.2,
-        "contribution_margin": 0.2,
-        "shelf_space_cost": 0.2,
-        "production_complexity": 0.2,
-        "cannibalization_risk": 0.2
+        "velocity": 0.3333333333333333,
+        "contribution_margin": 0.3333333333333333,
+        "cannibalization_risk": 0.3333333333333333
+      },
+      "shelf": {
+        "active_stores": 211,
+        "promo_total": 3788.63,
+        "annual_promo_cost": 1262.88,
+        "annual_shelf_cost": 85662.88,
+        "wholesale_price": 3.89
       }
     },
     {
@@ -997,25 +1037,26 @@
       "raw": {
         "uspw": 2.2833,
         "loaded_margin_pct": 0.6029,
-        "annual_shelf_space_cost": 114347.24,
-        "complexity_ratio": 0.216,
         "cannibalization_risk": 0.0
       },
       "scores": {
         "velocity": 2,
         "contribution_margin": 5,
-        "shelf_space_cost": 3,
-        "production_complexity": 5,
         "cannibalization_risk": 5
       },
       "weighted_score": 4.0,
       "quadrant": "fix_or_kill",
       "weights_used": {
-        "velocity": 0.2,
-        "contribution_margin": 0.2,
-        "shelf_space_cost": 0.2,
-        "production_complexity": 0.2,
-        "cannibalization_risk": 0.2
+        "velocity": 0.3333333333333333,
+        "contribution_margin": 0.3333333333333333,
+        "cannibalization_risk": 0.3333333333333333
+      },
+      "shelf": {
+        "active_stores": 271,
+        "promo_total": 5947.24,
+        "annual_promo_cost": 1982.41,
+        "annual_shelf_cost": 110382.41,
+        "wholesale_price": 2.33
       }
     },
     {
@@ -1024,25 +1065,26 @@
       "raw": {
         "uspw": 18.2213,
         "loaded_margin_pct": 0.4913,
-        "annual_shelf_space_cost": 21771.33,
-        "complexity_ratio": 0.2903,
         "cannibalization_risk": 0.0
       },
       "scores": {
         "velocity": 5,
         "contribution_margin": 3,
-        "shelf_space_cost": 5,
-        "production_complexity": 3,
         "cannibalization_risk": 5
       },
-      "weighted_score": 4.2,
+      "weighted_score": 4.3333,
       "quadrant": "maintain",
       "weights_used": {
-        "velocity": 0.2,
-        "contribution_margin": 0.2,
-        "shelf_space_cost": 0.2,
-        "production_complexity": 0.2,
-        "cannibalization_risk": 0.2
+        "velocity": 0.3333333333333333,
+        "contribution_margin": 0.3333333333333333,
+        "cannibalization_risk": 0.3333333333333333
+      },
+      "shelf": {
+        "active_stores": 34,
+        "promo_total": 8171.33,
+        "annual_promo_cost": 2723.78,
+        "annual_shelf_cost": 16323.78,
+        "wholesale_price": 4.67
       }
     },
     {
@@ -1051,25 +1093,26 @@
       "raw": {
         "uspw": 2.6046,
         "loaded_margin_pct": 0.607,
-        "annual_shelf_space_cost": 24208.43,
-        "complexity_ratio": 0.2304,
         "cannibalization_risk": 0.0
       },
       "scores": {
         "velocity": 2,
         "contribution_margin": 5,
-        "shelf_space_cost": 5,
-        "production_complexity": 5,
         "cannibalization_risk": 5
       },
-      "weighted_score": 4.4,
+      "weighted_score": 4.0,
       "quadrant": "fix_or_kill",
       "weights_used": {
-        "velocity": 0.2,
-        "contribution_margin": 0.2,
-        "shelf_space_cost": 0.2,
-        "production_complexity": 0.2,
-        "cannibalization_risk": 0.2
+        "velocity": 0.3333333333333333,
+        "contribution_margin": 0.3333333333333333,
+        "cannibalization_risk": 0.3333333333333333
+      },
+      "shelf": {
+        "active_stores": 59,
+        "promo_total": 608.43,
+        "annual_promo_cost": 202.81,
+        "annual_shelf_cost": 23802.81,
+        "wholesale_price": 3.11
       }
     },
     {
@@ -1078,25 +1121,26 @@
       "raw": {
         "uspw": 8.8463,
         "loaded_margin_pct": 0.5154,
-        "annual_shelf_space_cost": 64409.36,
-        "complexity_ratio": 0.2728,
         "cannibalization_risk": 0.0
       },
       "scores": {
         "velocity": 4,
         "contribution_margin": 3,
-        "shelf_space_cost": 4,
-        "production_complexity": 3,
         "cannibalization_risk": 5
       },
-      "weighted_score": 3.8,
+      "weighted_score": 4.0,
       "quadrant": "maintain",
       "weights_used": {
-        "velocity": 0.2,
-        "contribution_margin": 0.2,
-        "shelf_space_cost": 0.2,
-        "production_complexity": 0.2,
-        "cannibalization_risk": 0.2
+        "velocity": 0.3333333333333333,
+        "contribution_margin": 0.3333333333333333,
+        "cannibalization_risk": 0.3333333333333333
+      },
+      "shelf": {
+        "active_stores": 160,
+        "promo_total": 409.36,
+        "annual_promo_cost": 136.45,
+        "annual_shelf_cost": 64136.45,
+        "wholesale_price": 4.15
       }
     },
     {
@@ -1105,25 +1149,26 @@
       "raw": {
         "uspw": 10.696,
         "loaded_margin_pct": 0.4695,
-        "annual_shelf_space_cost": 124645.82,
-        "complexity_ratio": 0.3243,
         "cannibalization_risk": 0.0
       },
       "scores": {
         "velocity": 4,
         "contribution_margin": 2,
-        "shelf_space_cost": 2,
-        "production_complexity": 1,
         "cannibalization_risk": 5
       },
-      "weighted_score": 2.8,
-      "quadrant": "kill",
+      "weighted_score": 3.6667,
+      "quadrant": "fix_or_kill",
       "weights_used": {
-        "velocity": 0.2,
-        "contribution_margin": 0.2,
-        "shelf_space_cost": 0.2,
-        "production_complexity": 0.2,
-        "cannibalization_risk": 0.2
+        "velocity": 0.3333333333333333,
+        "contribution_margin": 0.3333333333333333,
+        "cannibalization_risk": 0.3333333333333333
+      },
+      "shelf": {
+        "active_stores": 306,
+        "promo_total": 2245.82,
+        "annual_promo_cost": 748.61,
+        "annual_shelf_cost": 123148.61,
+        "wholesale_price": 5.19
       }
     },
     {
@@ -1132,25 +1177,26 @@
       "raw": {
         "uspw": 12.4778,
         "loaded_margin_pct": 0.4842,
-        "annual_shelf_space_cost": 23410.84,
-        "complexity_ratio": 0.3004,
         "cannibalization_risk": 0.0
       },
       "scores": {
         "velocity": 4,
         "contribution_margin": 2,
-        "shelf_space_cost": 5,
-        "production_complexity": 3,
         "cannibalization_risk": 5
       },
-      "weighted_score": 3.8,
+      "weighted_score": 3.6667,
       "quadrant": "fix_or_kill",
       "weights_used": {
-        "velocity": 0.2,
-        "contribution_margin": 0.2,
-        "shelf_space_cost": 0.2,
-        "production_complexity": 0.2,
-        "cannibalization_risk": 0.2
+        "velocity": 0.3333333333333333,
+        "contribution_margin": 0.3333333333333333,
+        "cannibalization_risk": 0.3333333333333333
+      },
+      "shelf": {
+        "active_stores": 36,
+        "promo_total": 9010.84,
+        "annual_promo_cost": 3003.61,
+        "annual_shelf_cost": 17403.61,
+        "wholesale_price": 4.41
       }
     },
     {
@@ -1159,25 +1205,26 @@
       "raw": {
         "uspw": 5.6525,
         "loaded_margin_pct": 0.5577,
-        "annual_shelf_space_cost": 51087.24,
-        "complexity_ratio": 0.2532,
         "cannibalization_risk": 0.0
       },
       "scores": {
         "velocity": 3,
         "contribution_margin": 5,
-        "shelf_space_cost": 4,
-        "production_complexity": 4,
         "cannibalization_risk": 5
       },
-      "weighted_score": 4.2,
+      "weighted_score": 4.3333,
       "quadrant": "maintain",
       "weights_used": {
-        "velocity": 0.2,
-        "contribution_margin": 0.2,
-        "shelf_space_cost": 0.2,
-        "production_complexity": 0.2,
-        "cannibalization_risk": 0.2
+        "velocity": 0.3333333333333333,
+        "contribution_margin": 0.3333333333333333,
+        "cannibalization_risk": 0.3333333333333333
+      },
+      "shelf": {
+        "active_stores": 110,
+        "promo_total": 7087.24,
+        "annual_promo_cost": 2362.41,
+        "annual_shelf_cost": 46362.41,
+        "wholesale_price": 3.63
       }
     },
     {
@@ -1186,25 +1233,26 @@
       "raw": {
         "uspw": 6.4937,
         "loaded_margin_pct": 0.4356,
-        "annual_shelf_space_cost": 89953.35,
-        "complexity_ratio": 0.3103,
         "cannibalization_risk": 0.0
       },
       "scores": {
         "velocity": 3,
         "contribution_margin": 2,
-        "shelf_space_cost": 3,
-        "production_complexity": 2,
         "cannibalization_risk": 5
       },
-      "weighted_score": 3.0,
-      "quadrant": "kill",
+      "weighted_score": 3.3333,
+      "quadrant": "fix_or_kill",
       "weights_used": {
-        "velocity": 0.2,
-        "contribution_margin": 0.2,
-        "shelf_space_cost": 0.2,
-        "production_complexity": 0.2,
-        "cannibalization_risk": 0.2
+        "velocity": 0.3333333333333333,
+        "contribution_margin": 0.3333333333333333,
+        "cannibalization_risk": 0.3333333333333333
+      },
+      "shelf": {
+        "active_stores": 188,
+        "promo_total": 14753.35,
+        "annual_promo_cost": 4917.78,
+        "annual_shelf_cost": 80117.78,
+        "wholesale_price": 4.67
       }
     },
     {
@@ -1213,25 +1261,26 @@
       "raw": {
         "uspw": 5.3931,
         "loaded_margin_pct": 0.5368,
-        "annual_shelf_space_cost": 55913.84,
-        "complexity_ratio": 0.2504,
         "cannibalization_risk": 0.0512
       },
       "scores": {
         "velocity": 3,
         "contribution_margin": 4,
-        "shelf_space_cost": 4,
-        "production_complexity": 4,
         "cannibalization_risk": 3
       },
-      "weighted_score": 3.6,
+      "weighted_score": 3.3333,
       "quadrant": "maintain",
       "weights_used": {
-        "velocity": 0.2,
-        "contribution_margin": 0.2,
-        "shelf_space_cost": 0.2,
-        "production_complexity": 0.2,
-        "cannibalization_risk": 0.2
+        "velocity": 0.3333333333333333,
+        "contribution_margin": 0.3333333333333333,
+        "cannibalization_risk": 0.3333333333333333
+      },
+      "shelf": {
+        "active_stores": 119,
+        "promo_total": 8313.84,
+        "annual_promo_cost": 2771.28,
+        "annual_shelf_cost": 50371.28,
+        "wholesale_price": 3.11
       }
     },
     {
@@ -1240,25 +1289,26 @@
       "raw": {
         "uspw": 2.0086,
         "loaded_margin_pct": 0.4315,
-        "annual_shelf_space_cost": 32348.72,
-        "complexity_ratio": 0.3097,
         "cannibalization_risk": 0.0
       },
       "scores": {
         "velocity": 1,
         "contribution_margin": 1,
-        "shelf_space_cost": 5,
-        "production_complexity": 2,
         "cannibalization_risk": 5
       },
-      "weighted_score": 2.8,
+      "weighted_score": 2.3333,
       "quadrant": "kill",
       "weights_used": {
-        "velocity": 0.2,
-        "contribution_margin": 0.2,
-        "shelf_space_cost": 0.2,
-        "production_complexity": 0.2,
-        "cannibalization_risk": 0.2
+        "velocity": 0.3333333333333333,
+        "contribution_margin": 0.3333333333333333,
+        "cannibalization_risk": 0.3333333333333333
+      },
+      "shelf": {
+        "active_stores": 69,
+        "promo_total": 4748.72,
+        "annual_promo_cost": 1582.91,
+        "annual_shelf_cost": 29182.91,
+        "wholesale_price": 3.89
       }
     },
     {
@@ -1267,25 +1317,26 @@
       "raw": {
         "uspw": 4.5217,
         "loaded_margin_pct": 0.5136,
-        "annual_shelf_space_cost": 33594.67,
-        "complexity_ratio": 0.2604,
         "cannibalization_risk": 0.0
       },
       "scores": {
         "velocity": 3,
         "contribution_margin": 3,
-        "shelf_space_cost": 5,
-        "production_complexity": 4,
         "cannibalization_risk": 5
       },
-      "weighted_score": 4.0,
+      "weighted_score": 3.6667,
       "quadrant": "maintain",
       "weights_used": {
-        "velocity": 0.2,
-        "contribution_margin": 0.2,
-        "shelf_space_cost": 0.2,
-        "production_complexity": 0.2,
-        "cannibalization_risk": 0.2
+        "velocity": 0.3333333333333333,
+        "contribution_margin": 0.3333333333333333,
+        "cannibalization_risk": 0.3333333333333333
+      },
+      "shelf": {
+        "active_stores": 76,
+        "promo_total": 3194.67,
+        "annual_promo_cost": 1064.89,
+        "annual_shelf_cost": 31464.89,
+        "wholesale_price": 3.63
       }
     },
     {
@@ -1294,25 +1345,26 @@
       "raw": {
         "uspw": 3.8952,
         "loaded_margin_pct": 0.3917,
-        "annual_shelf_space_cost": 87571.99,
-        "complexity_ratio": 0.3692,
         "cannibalization_risk": 0.0765
       },
       "scores": {
         "velocity": 2,
         "contribution_margin": 1,
-        "shelf_space_cost": 3,
-        "production_complexity": 1,
         "cannibalization_risk": 2
       },
-      "weighted_score": 1.8,
+      "weighted_score": 1.6667,
       "quadrant": "kill",
       "weights_used": {
-        "velocity": 0.2,
-        "contribution_margin": 0.2,
-        "shelf_space_cost": 0.2,
-        "production_complexity": 0.2,
-        "cannibalization_risk": 0.2
+        "velocity": 0.3333333333333333,
+        "contribution_margin": 0.3333333333333333,
+        "cannibalization_risk": 0.3333333333333333
+      },
+      "shelf": {
+        "active_stores": 215,
+        "promo_total": 1571.99,
+        "annual_promo_cost": 524.0,
+        "annual_shelf_cost": 86524.0,
+        "wholesale_price": 4.15
       }
     },
     {
@@ -1321,25 +1373,26 @@
       "raw": {
         "uspw": 14.4259,
         "loaded_margin_pct": 0.4903,
-        "annual_shelf_space_cost": 31605.37,
-        "complexity_ratio": 0.2814,
         "cannibalization_risk": 0.0
       },
       "scores": {
         "velocity": 5,
         "contribution_margin": 3,
-        "shelf_space_cost": 5,
-        "production_complexity": 3,
         "cannibalization_risk": 5
       },
-      "weighted_score": 4.2,
+      "weighted_score": 4.3333,
       "quadrant": "maintain",
       "weights_used": {
-        "velocity": 0.2,
-        "contribution_margin": 0.2,
-        "shelf_space_cost": 0.2,
-        "production_complexity": 0.2,
-        "cannibalization_risk": 0.2
+        "velocity": 0.3333333333333333,
+        "contribution_margin": 0.3333333333333333,
+        "cannibalization_risk": 0.3333333333333333
+      },
+      "shelf": {
+        "active_stores": 55,
+        "promo_total": 9605.37,
+        "annual_promo_cost": 3201.79,
+        "annual_shelf_cost": 25201.79,
+        "wholesale_price": 4.67
       }
     },
     {
@@ -1348,25 +1401,26 @@
       "raw": {
         "uspw": 7.3824,
         "loaded_margin_pct": 0.5004,
-        "annual_shelf_space_cost": 79003.62,
-        "complexity_ratio": 0.2991,
         "cannibalization_risk": 0.1416
       },
       "scores": {
         "velocity": 3,
         "contribution_margin": 3,
-        "shelf_space_cost": 3,
-        "production_complexity": 3,
         "cannibalization_risk": 2
       },
-      "weighted_score": 2.8,
+      "weighted_score": 2.6667,
       "quadrant": "fix_or_kill",
       "weights_used": {
-        "velocity": 0.2,
-        "contribution_margin": 0.2,
-        "shelf_space_cost": 0.2,
-        "production_complexity": 0.2,
-        "cannibalization_risk": 0.2
+        "velocity": 0.3333333333333333,
+        "contribution_margin": 0.3333333333333333,
+        "cannibalization_risk": 0.3333333333333333
+      },
+      "shelf": {
+        "active_stores": 163,
+        "promo_total": 13803.62,
+        "annual_promo_cost": 4601.21,
+        "annual_shelf_cost": 69801.21,
+        "wholesale_price": 3.89
       }
     }
   ]

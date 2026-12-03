@@ -6,7 +6,8 @@ Requires:
 
 Usage:
     python run_scoring.py
-    python run_scoring.py --weights vel=0.4,margin=0.3,shelf=0.1,complexity=0.1,cannibal=0.1
+    python run_scoring.py --from-snapshot   # rescore the committed JSON, no database
+    python run_scoring.py --weights vel=0.4,margin=0.4,cannibal=0.2
 """
 from __future__ import annotations
 
@@ -22,16 +23,13 @@ import psycopg2.extras
 from src.scoring.db import connect
 from src.scoring.engine import score_sku
 from src.scoring.quadrants import DEFAULT_WEIGHTS
+from src.scoring.shelf import STORE_RATE, annual_promo_cost, annual_shelf_cost, sensitivity
 
 _WEIGHT_ALIASES: dict[str, str] = {
     'vel':                    'velocity',
     'velocity':               'velocity',
     'margin':                 'contribution_margin',
     'contribution_margin':    'contribution_margin',
-    'shelf':                  'shelf_space_cost',
-    'shelf_space_cost':       'shelf_space_cost',
-    'complexity':             'production_complexity',
-    'production_complexity':  'production_complexity',
     'cannibal':               'cannibalization_risk',
     'cannibalization_risk':   'cannibalization_risk',
 }
@@ -52,7 +50,7 @@ def parse_weights(raw: str) -> dict[str, float]:
         key = key.strip()
         if key not in _WEIGHT_ALIASES:
             valid = ', '.join(sorted({k for k in _WEIGHT_ALIASES if k == _WEIGHT_ALIASES[k] or len(k) < 10}))
-            raise SystemExit(f"Unknown weight key {key!r}. Valid short keys: vel, margin, shelf, complexity, cannibal")
+            raise SystemExit(f"Unknown weight key {key!r}. Valid short keys: vel, margin, cannibal")
         try:
             val = float(val_str)
         except ValueError:
@@ -86,8 +84,9 @@ SELECT
     pm.product_line,
     v.uspw,
     m.loaded_margin_pct,
-    s.annual_shelf_space_cost,
-    (sc.landed_cost_per_unit / NULLIF(pm.msrp, 0)) AS complexity_ratio,
+    s.active_store_count,
+    s.promo_total,
+    sc.wholesale_price,
     c.cannibalization_risk
 FROM raw.product_master pm
 LEFT JOIN (
@@ -100,7 +99,9 @@ LEFT JOIN (
     FROM public_intermediate.int_loaded_contribution_by_sku
 ) m ON pm.sku = m.sku
 LEFT JOIN (
-    SELECT sku, annual_shelf_space_cost
+    -- The view's "annual" promo column is the whole-window total; src/scoring/shelf.py
+    -- divides it into one year.
+    SELECT sku, active_store_count, annual_promo_cost AS promo_total
     FROM public_intermediate.int_shelf_space_cost_by_sku
 ) s ON pm.sku = s.sku
 LEFT JOIN raw.sku_costs sc ON pm.sku = sc.sku
@@ -122,6 +123,35 @@ def fetch_raw_skus(conn: psycopg2.extensions.connection) -> list[dict]:
         return [dict(row) for row in cur.fetchall()]
 
 
+def snapshot_rows(path: Path) -> list[dict]:
+    """Scoring inputs held in a committed scored JSON."""
+    skus = json.loads(path.read_text(encoding="utf-8"))["skus"]
+    return [
+        {
+            "sku": s["sku"],
+            "product_line": s["product_line"],
+            **s["raw"],
+            "active_store_count": s["shelf"]["active_stores"],
+            "promo_total": s["shelf"]["promo_total"],
+            "wholesale_price": s["shelf"]["wholesale_price"],
+        }
+        for s in skus
+    ]
+
+
+def shelf_info(row: dict) -> dict | None:
+    if row["active_store_count"] is None or row["promo_total"] is None or row["wholesale_price"] is None:
+        return None
+    stores, promo = int(row["active_store_count"]), float(row["promo_total"])
+    return {
+        "active_stores": stores,
+        "promo_total": round(promo, 2),
+        "annual_promo_cost": round(annual_promo_cost(promo), 2),
+        "annual_shelf_cost": round(annual_shelf_cost(stores, promo), 2),
+        "wholesale_price": float(row["wholesale_price"]),
+    }
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description="Score Cinderhaven SKUs and write data/cinderhaven_scored.json")
     parser.add_argument(
@@ -129,9 +159,13 @@ def main() -> None:
         metavar='KEY=VAL,...',
         default=None,
         help=(
-            'Custom scoring weights. Example: --weights vel=0.4,margin=0.3,shelf=0.1,complexity=0.1,cannibal=0.1. '
+            'Custom scoring weights. Example: --weights vel=0.4,margin=0.4,cannibal=0.2. '
             'Missing dimensions share the remaining weight equally. Values are normalized to sum to 1.'
         ),
+    )
+    parser.add_argument(
+        '--from-snapshot', action='store_true',
+        help='Rescore the inputs in data/cinderhaven_scored.json instead of querying the database.',
     )
     args = parser.parse_args()
 
@@ -142,18 +176,21 @@ def main() -> None:
         for dim, w in custom_weights.items():
             print(f"  {dim}: {w:.1%}")
 
-    print("Connecting to Cinderhaven Postgres via proxy...")
-    try:
-        conn = connect(PLATFORM_ENV)
-    except psycopg2.OperationalError as e:
-        print(f"Connection failed: {e}", file=sys.stderr)
-        print("Is `flyctl proxy 5432:5432 -a cinderhaven-db` running?", file=sys.stderr)
-        sys.exit(1)
-
-    print("Fetching raw SKU data...")
-    rows = fetch_raw_skus(conn)
-    conn.close()
-    _required = ("uspw", "loaded_margin_pct", "annual_shelf_space_cost", "complexity_ratio")
+    out_path = Path(__file__).parent / "data" / "cinderhaven_scored.json"
+    if args.from_snapshot:
+        rows = snapshot_rows(out_path)
+    else:
+        print("Connecting to Cinderhaven Postgres via proxy...")
+        try:
+            conn = connect(PLATFORM_ENV)
+        except psycopg2.OperationalError as e:
+            print(f"Connection failed: {e}", file=sys.stderr)
+            print("Is `flyctl proxy 5432:5432 -a cinderhaven-db` running?", file=sys.stderr)
+            sys.exit(1)
+        print("Fetching raw SKU data...")
+        rows = fetch_raw_skus(conn)
+        conn.close()
+    _required = ("uspw", "loaded_margin_pct")
     partial_count = sum(1 for r in rows if any(r[k] is None for k in _required))
     print(f"  {len(rows)} SKUs retrieved ({partial_count} with at least one missing dimension)")
 
@@ -165,8 +202,6 @@ def main() -> None:
             product_line=row["product_line"],
             uspw=float(row["uspw"]) if row["uspw"] is not None else None,
             loaded_margin_pct=float(row["loaded_margin_pct"]) if row["loaded_margin_pct"] is not None else None,
-            annual_shelf_space_cost=float(row["annual_shelf_space_cost"]) if row["annual_shelf_space_cost"] is not None else None,
-            complexity_ratio=float(row["complexity_ratio"]) if row["complexity_ratio"] is not None else None,
             cannibalization_risk=(
                 float(row["cannibalization_risk"])
                 if row["cannibalization_risk"] is not None
@@ -174,6 +209,7 @@ def main() -> None:
             ),
             weights=custom_weights,
         )
+        result["shelf"] = shelf_info(row)
         scored.append(result)
 
     quadrant_counts: dict[str, int] = {}
@@ -192,10 +228,12 @@ def main() -> None:
     output = {
         "meta": {
             "source": "Cinderhaven Postgres (2023-2026 window)",
-            "scoring_version": "v1",
+            "scoring_version": "v2",
             "sku_count": len(scored),
             "quadrant_counts": quadrant_counts,
             "weights": custom_weights if custom_weights is not None else DEFAULT_WEIGHTS,
+            "shelf_store_rate": STORE_RATE,
+            "shelf_skus_losing_money": sensitivity(scored),
             "methodology_note": (
                 "Cannibalization scored via proxy (cross-sectional velocity comparison). "
                 + margin_note
@@ -204,9 +242,8 @@ def main() -> None:
         "skus": scored,
     }
 
-    out_path = Path(__file__).parent / "data" / "cinderhaven_scored.json"
     out_path.parent.mkdir(exist_ok=True)
-    out_path.write_text(json.dumps(output, indent=2), encoding="utf-8")
+    out_path.write_text(json.dumps(output, indent=2), encoding="utf-8", newline="\n")
     print(f"\nScored data written to {out_path}")
 
 

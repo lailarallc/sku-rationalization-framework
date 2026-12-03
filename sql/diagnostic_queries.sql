@@ -19,10 +19,8 @@ WITH scored AS (
         v.uspw,
         -- Loaded margin
         m.loaded_margin_pct,
-        -- Shelf cost
-        s.annual_shelf_space_cost,
-        -- Complexity proxy
-        (sc.landed_cost_per_unit / NULLIF(pm.msrp, 0)) AS complexity_ratio,
+        -- Shelf cost (information only; one average year of promotion)
+        s.active_store_count * 400 + s.annual_promo_cost / 3.0 AS annual_shelf_cost,
         -- Cannibalization (proxy; NULL = fewer than 3 solo stores)
         GREATEST(0, COALESCE(-cp.velocity_delta_pct, 0)) AS cannibalization_risk
     FROM raw.product_master pm
@@ -33,7 +31,6 @@ WITH scored AS (
     ) v ON pm.sku = v.sku
     JOIN public_intermediate.int_loaded_contribution_by_sku m ON pm.sku = m.sku
     JOIN public_intermediate.int_shelf_space_cost_by_sku s ON pm.sku = s.sku
-    JOIN raw.sku_costs sc ON pm.sku = sc.sku
     LEFT JOIN public_intermediate.int_cannibalization_pairs cp
         ON pm.sku = cp.sku AND cp.solo_stores >= 3
 )
@@ -42,8 +39,7 @@ SELECT
     COUNT(*) AS total_skus,
     ROUND(AVG(uspw)::numeric, 2) AS avg_uspw,
     ROUND(AVG(loaded_margin_pct)::numeric, 2) AS avg_loaded_margin_pct,
-    ROUND(AVG(annual_shelf_space_cost)::numeric, 0) AS avg_shelf_cost,
-    ROUND(AVG(complexity_ratio)::numeric, 4) AS avg_complexity_ratio
+    ROUND(AVG(annual_shelf_cost)::numeric, 0) AS avg_shelf_cost
 FROM scored
 GROUP BY product_line
 ORDER BY product_line;
@@ -75,22 +71,6 @@ WITH dim_scores AS (
             WHEN m.loaded_margin_pct >= 0.4352 THEN 2
             ELSE 1
         END AS margin_score,
-        -- Shelf cost score (lower = better)
-        CASE
-            WHEN s.annual_shelf_space_cost <= 40136.32 THEN 5
-            WHEN s.annual_shelf_space_cost <= 74765.20 THEN 4
-            WHEN s.annual_shelf_space_cost <= 119627.83 THEN 3
-            WHEN s.annual_shelf_space_cost <= 137925.29 THEN 2
-            ELSE 1
-        END AS shelf_score,
-        -- Complexity score (lower ratio = better)
-        CASE
-            WHEN (sc.landed_cost_per_unit / NULLIF(pm.msrp, 0)) <= 0.2475 THEN 5
-            WHEN (sc.landed_cost_per_unit / NULLIF(pm.msrp, 0)) <= 0.2701 THEN 4
-            WHEN (sc.landed_cost_per_unit / NULLIF(pm.msrp, 0)) <= 0.3012 THEN 3
-            WHEN (sc.landed_cost_per_unit / NULLIF(pm.msrp, 0)) <= 0.3167 THEN 2
-            ELSE 1
-        END AS complexity_score,
         -- Cannibalization score (0 = no signal → 5)
         CASE
             WHEN COALESCE(GREATEST(0, -cp.velocity_delta_pct), 0) = 0 THEN 5
@@ -102,14 +82,12 @@ WITH dim_scores AS (
         -- Raw values
         ROUND(v.uspw::numeric, 2) AS uspw,
         ROUND(m.loaded_margin_pct::numeric, 2) AS loaded_margin_pct,
-        ROUND(s.annual_shelf_space_cost::numeric, 0) AS annual_shelf_cost,
-        ROUND((sc.landed_cost_per_unit / NULLIF(pm.msrp, 0))::numeric, 4) AS complexity_ratio,
+        ROUND((s.active_store_count * 400 + s.annual_promo_cost / 3.0)::numeric, 0) AS annual_shelf_cost,
         ROUND(GREATEST(0, COALESCE(-cp.velocity_delta_pct, 0))::numeric, 4) AS cannibal_risk
     FROM raw.product_master pm
     JOIN (SELECT sku, AVG(units_sold) AS uspw FROM raw.scan_data GROUP BY sku) v ON pm.sku = v.sku
     JOIN public_intermediate.int_loaded_contribution_by_sku m ON pm.sku = m.sku
     JOIN public_intermediate.int_shelf_space_cost_by_sku s ON pm.sku = s.sku
-    JOIN raw.sku_costs sc ON pm.sku = sc.sku
     LEFT JOIN public_intermediate.int_cannibalization_pairs cp
         ON pm.sku = cp.sku AND cp.solo_stores >= 3
 ),
@@ -117,8 +95,6 @@ with_counts AS (
     SELECT *,
         (CASE WHEN vel_score       <= 2 THEN 1 ELSE 0 END +
          CASE WHEN margin_score    <= 2 THEN 1 ELSE 0 END +
-         CASE WHEN shelf_score     <= 2 THEN 1 ELSE 0 END +
-         CASE WHEN complexity_score<= 2 THEN 1 ELSE 0 END +
          CASE WHEN cannibal_score  <= 2 THEN 1 ELSE 0 END) AS red_flags
     FROM dim_scores
 )
@@ -128,17 +104,15 @@ SELECT
     red_flags,
     vel_score,
     margin_score,
-    shelf_score,
-    complexity_score,
     cannibal_score,
-    ROUND((vel_score + margin_score + shelf_score + complexity_score + cannibal_score) / 5.0, 2) AS avg_score,
+    ROUND((vel_score + margin_score + cannibal_score) / 3.0, 2) AS avg_score,
     uspw,
     loaded_margin_pct,
     annual_shelf_cost,
-    complexity_ratio,
     cannibal_risk
 FROM with_counts
 WHERE red_flags >= 2
+  AND vel_score < 4  -- guard: at or above median velocity is never kill
 ORDER BY red_flags DESC, avg_score ASC;
 
 
@@ -156,28 +130,26 @@ WITH kill_skus AS (
         SELECT
             pm.sku,
             -- Red flag = score <= 2. Threshold is score >= 3 boundary:
-            -- velocity/margin: P25; shelf/complexity/cannibalization: P75.
+            -- velocity/margin: P25; cannibalization: P75.
             (CASE WHEN v.uspw >= 4.3606 THEN 0 ELSE 1 END +
              CASE WHEN m.loaded_margin_pct >= 0.4843 THEN 0 ELSE 1 END +
-             CASE WHEN s.annual_shelf_space_cost <= 119627.83 THEN 0 ELSE 1 END +
-             CASE WHEN (sc.landed_cost_per_unit/NULLIF(pm.msrp,0)) <= 0.3012 THEN 0 ELSE 1 END +
              CASE WHEN COALESCE(GREATEST(0,-cp.velocity_delta_pct),0) <= 0.0745 THEN 0 ELSE 1 END
-            ) AS red_flags
+            ) AS red_flags,
+            v.uspw
         FROM raw.product_master pm
         JOIN (SELECT sku, AVG(units_sold) AS uspw FROM raw.scan_data GROUP BY sku) v ON pm.sku = v.sku
         JOIN public_intermediate.int_loaded_contribution_by_sku m ON pm.sku = m.sku
-        JOIN public_intermediate.int_shelf_space_cost_by_sku s ON pm.sku = s.sku
-        JOIN raw.sku_costs sc ON pm.sku = sc.sku
         LEFT JOIN public_intermediate.int_cannibalization_pairs cp
             ON pm.sku = cp.sku AND cp.solo_stores >= 3
     ) t
     WHERE red_flags >= 2
+      AND uspw < 8.3338  -- guard: velocity p50
 )
 SELECT
     COUNT(*)                                             AS kill_sku_count,
     ROUND(SUM(m.gross_revenue)::numeric, 0)             AS total_gross_revenue,
     ROUND(SUM(m.loaded_contribution)::numeric, 0)       AS total_loaded_contribution,
-    ROUND(SUM(s.annual_shelf_space_cost)::numeric, 0)   AS total_shelf_cost,
+    ROUND(SUM(s.active_store_count * 400 + s.annual_promo_cost / 3.0)::numeric, 0)   AS total_shelf_cost,
     ROUND(AVG(m.loaded_margin_pct)::numeric, 2)         AS avg_loaded_margin_pct
 FROM kill_skus k
 JOIN public_intermediate.int_loaded_contribution_by_sku m ON k.sku = m.sku
@@ -217,13 +189,12 @@ SELECT
     s.sku,
     s.product_line,
     s.active_store_count,
-    ROUND(s.annual_promo_cost::numeric, 0)          AS annual_promo_cost,
+    -- the view's annual_promo_cost is the three-year window total
+    ROUND((s.annual_promo_cost / 3.0)::numeric, 0)  AS annual_promo_cost,
     ROUND(s.maintenance_cost_proxy::numeric, 0)     AS maintenance_cost_proxy,
-    ROUND(s.annual_shelf_space_cost::numeric, 0)    AS total_shelf_cost,
-    ROUND((s.annual_promo_cost / NULLIF(s.annual_shelf_space_cost, 0) * 100)::numeric, 1)
-                                                    AS promo_pct_of_total
+    ROUND((s.maintenance_cost_proxy + s.annual_promo_cost / 3.0)::numeric, 0) AS total_shelf_cost
 FROM public_intermediate.int_shelf_space_cost_by_sku s
-ORDER BY s.annual_shelf_space_cost DESC;
+ORDER BY total_shelf_cost DESC;
 
 
 -- ============================================================================

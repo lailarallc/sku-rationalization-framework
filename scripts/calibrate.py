@@ -54,30 +54,6 @@ PERCENTILE_SQLS = {
         FROM public_intermediate.int_loaded_contribution_by_sku
         WHERE loaded_margin_pct IS NOT NULL
     """,
-    "shelf": """
-        SELECT
-            percentile_cont(0.10) WITHIN GROUP (ORDER BY annual_shelf_space_cost) AS p10,
-            percentile_cont(0.25) WITHIN GROUP (ORDER BY annual_shelf_space_cost) AS p25,
-            percentile_cont(0.50) WITHIN GROUP (ORDER BY annual_shelf_space_cost) AS p50,
-            percentile_cont(0.75) WITHIN GROUP (ORDER BY annual_shelf_space_cost) AS p75,
-            percentile_cont(0.90) WITHIN GROUP (ORDER BY annual_shelf_space_cost) AS p90
-        FROM public_intermediate.int_shelf_space_cost_by_sku
-    """,
-    "complexity": """
-        SELECT
-            percentile_cont(0.10) WITHIN GROUP (ORDER BY complexity_ratio) AS p10,
-            percentile_cont(0.25) WITHIN GROUP (ORDER BY complexity_ratio) AS p25,
-            percentile_cont(0.50) WITHIN GROUP (ORDER BY complexity_ratio) AS p50,
-            percentile_cont(0.75) WITHIN GROUP (ORDER BY complexity_ratio) AS p75,
-            percentile_cont(0.90) WITHIN GROUP (ORDER BY complexity_ratio) AS p90
-        FROM (
-            SELECT c.sku,
-                   (c.landed_cost_per_unit / NULLIF(pm.msrp, 0)) AS complexity_ratio
-            FROM raw.sku_costs c
-            INNER JOIN raw.product_master pm ON c.sku = pm.sku
-            WHERE pm.msrp > 0
-        ) t
-    """,
     "cannibalization": """
         SELECT
             percentile_cont(0.10) WITHIN GROUP (ORDER BY cannibalization_risk) AS p10,
@@ -98,8 +74,6 @@ PERCENTILE_SQLS = {
 PREFIXES = {
     "velocity": "vel",
     "margin": "margin",
-    "shelf": "shelf",
-    "complexity": "complex",
     "cannibalization": "cannibal",
 }
 
@@ -162,25 +136,13 @@ def sync_sql_thresholds(p: dict, sql_path: Path) -> None:
     sub(r'(WHEN m\.loaded_margin_pct >= )(-?[\d.]+)( THEN 3)', fr'\g<1>{p["margin_p25"]:.4f}\g<3>')
     sub(r'(WHEN m\.loaded_margin_pct >= )(-?[\d.]+)( THEN 2)', fr'\g<1>{p["margin_p10"]:.4f}\g<3>')
 
-    # Q2: shelf-cost thresholds
-    sub(r'(WHEN s\.annual_shelf_space_cost <= )([\d.]+)( THEN 5)', fr'\g<1>{p["shelf_p25"]:.2f}\g<3>')
-    sub(r'(WHEN s\.annual_shelf_space_cost <= )([\d.]+)( THEN 4)', fr'\g<1>{p["shelf_p50"]:.2f}\g<3>')
-    sub(r'(WHEN s\.annual_shelf_space_cost <= )([\d.]+)( THEN 3)', fr'\g<1>{p["shelf_p75"]:.2f}\g<3>')
-    sub(r'(WHEN s\.annual_shelf_space_cost <= )([\d.]+)( THEN 2)', fr'\g<1>{p["shelf_p90"]:.2f}\g<3>')
-
-    # Q2: complexity thresholds — anchor on the NULLIF(pm.msrp,...)) <= X sequence
-    sub(r'(NULLIF\(pm\.msrp,\s*0\)\)\s*<=\s*)([\d.]+)(\s+THEN 5)', fr'\g<1>{p["complex_p25"]:.4f}\g<3>')
-    sub(r'(NULLIF\(pm\.msrp,\s*0\)\)\s*<=\s*)([\d.]+)(\s+THEN 4)', fr'\g<1>{p["complex_p50"]:.4f}\g<3>')
-    sub(r'(NULLIF\(pm\.msrp,\s*0\)\)\s*<=\s*)([\d.]+)(\s+THEN 3)', fr'\g<1>{p["complex_p75"]:.4f}\g<3>')
-    sub(r'(NULLIF\(pm\.msrp,\s*0\)\)\s*<=\s*)([\d.]+)(\s+THEN 2)', fr'\g<1>{p["complex_p90"]:.4f}\g<3>')
-
     # Q2: cannibalization thresholds — the 0.0 check line stays as-is (no threshold)
     sub(r'(GREATEST\(0,\s*-cp\.velocity_delta_pct\)\s*<=\s*)([\d.]+)(\s+THEN 4)', fr'\g<1>{p["cannibal_p50"]:.4f}\g<3>')
     sub(r'(GREATEST\(0,\s*-cp\.velocity_delta_pct\)\s*<=\s*)([\d.]+)(\s+THEN 3)', fr'\g<1>{p["cannibal_p75"]:.4f}\g<3>')
     sub(r'(GREATEST\(0,\s*-cp\.velocity_delta_pct\)\s*<=\s*)([\d.]+)(\s+THEN 2)', fr'\g<1>{p["cannibal_p90"]:.4f}\g<3>')
 
     # Q3: simplified binary CASE blocks — score >= 3 boundary (not a red flag)
-    # velocity/margin use P25; shelf/complexity/cannibalization use P75.
+    # velocity/margin use P25; cannibalization uses P75.
     sub(
         r'CASE WHEN v\.uspw >= [\d.]+ THEN 0 ELSE 1 END',
         f"CASE WHEN v.uspw >= {p['vel_p25']:.4f} THEN 0 ELSE 1 END",
@@ -190,17 +152,12 @@ def sync_sql_thresholds(p: dict, sql_path: Path) -> None:
         f"CASE WHEN m.loaded_margin_pct >= {p['margin_p25']:.4f} THEN 0 ELSE 1 END",
     )
     sub(
-        r'CASE WHEN s\.annual_shelf_space_cost <= [\d.]+ THEN 0 ELSE 1 END',
-        f"CASE WHEN s.annual_shelf_space_cost <= {p['shelf_p75']:.2f} THEN 0 ELSE 1 END",
-    )
-    sub(
-        r'CASE WHEN \(sc\.landed_cost_per_unit/NULLIF\(pm\.msrp,0\)\) <= [\d.]+ THEN 0 ELSE 1 END',
-        f"CASE WHEN (sc.landed_cost_per_unit/NULLIF(pm.msrp,0)) <= {p['complex_p75']:.4f} THEN 0 ELSE 1 END",
-    )
-    sub(
         r'CASE WHEN COALESCE\(GREATEST\(0,-cp\.velocity_delta_pct\),0\) <= [\d.]+ THEN 0 ELSE 1 END',
         f"CASE WHEN COALESCE(GREATEST(0,-cp.velocity_delta_pct),0) <= {p['cannibal_p75']:.4f} THEN 0 ELSE 1 END",
     )
+
+    # Q3 guard: velocity p50
+    sub(r'(AND uspw < )([\d.]+)', fr'\g<1>{p["vel_p50"]:.4f}')
 
     sql_path.write_text(sql, encoding="utf-8")
     print(f"  SQL thresholds synced in {sql_path.name}")
@@ -213,8 +170,7 @@ def render_constants(p: dict) -> str:
         # Re-run calibrate.py against updated data before changing thresholds.
 
         # Scoring direction: 5 = best, 1 = worst.
-        # For "lower is better" dimensions (shelf_space_cost, production_complexity,
-        # cannibalization_risk), score 5 is assigned at LOW raw values.
+        # cannibalization_risk is "lower is better": score 5 is assigned at LOW raw values.
 
         # --- Velocity (units/store/week) ---
         # Score 5: >= p75, Score 4: p50–p75, Score 3: p25–p50,
@@ -232,33 +188,16 @@ def render_constants(p: dict) -> str:
         MARGIN_P75 = {p['margin_p75']:.4f}
         MARGIN_P90 = {p['margin_p90']:.4f}
 
-        # --- Shelf-space cost (annual USD) — lower is better ---
-        # Score 5: ≤ p25, Score 4: p25–p50, Score 3: p50–p75,
-        # Score 2: p75–p90, Score 1: > p90
-        SHELF_P10 = {p['shelf_p10']:.2f}
-        SHELF_P25 = {p['shelf_p25']:.2f}
-        SHELF_P50 = {p['shelf_p50']:.2f}
-        SHELF_P75 = {p['shelf_p75']:.2f}
-        SHELF_P90 = {p['shelf_p90']:.2f}
-
-        # --- Production complexity proxy (landed_cost/msrp ratio) — lower is better ---
-        COMPLEX_P10 = {p['complex_p10']:.4f}
-        COMPLEX_P25 = {p['complex_p25']:.4f}
-        COMPLEX_P50 = {p['complex_p50']:.4f}
-        COMPLEX_P75 = {p['complex_p75']:.4f}
-        COMPLEX_P90 = {p['complex_p90']:.4f}
-
         # --- Cannibalization risk (inverted velocity delta) — lower is better ---
         # 0.0 = no signal, positive = velocity drops in shared stores.
-        # HIGH / VERY_HIGH are fixed cutoffs from the pre-zeroing PAIRS distribution
-        # (int_cannibalization_pairs), where the metric is defined — NOT percentiles
-        # of the shipped per-SKU values (36/50 are zeroed, so those measure the zero
-        # mass). See docs/scoring_methodology.md.
+        # HIGH / VERY_HIGH are the p75 / p90 of the SKUs where the metric can be
+        # measured (3 or more solo stores), not of all SKUs. Unmeasured SKUs are
+        # set to 0.0 and left out. See docs/scoring_methodology.md.
         CANNIBAL_P10 = {p['cannibal_p10']:.4f}
         CANNIBAL_P25 = {p['cannibal_p25']:.4f}
         CANNIBAL_P50 = {p['cannibal_p50']:.4f}
-        CANNIBAL_HIGH = {p['cannibal_p75']:.4f}       # pairs-distribution p75
-        CANNIBAL_VERY_HIGH = {p['cannibal_p90']:.4f}  # pairs-distribution p90
+        CANNIBAL_HIGH = {p['cannibal_p75']:.4f}       # p75 of the measurable SKUs
+        CANNIBAL_VERY_HIGH = {p['cannibal_p90']:.4f}  # p90 of the measurable SKUs
     """)
 
 

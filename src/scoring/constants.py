@@ -3,8 +3,7 @@
 # Re-run calibrate.py against updated data before changing thresholds.
 
 # Scoring direction: 5 = best, 1 = worst.
-# For "lower is better" dimensions (shelf_space_cost, production_complexity,
-# cannibalization_risk), score 5 is assigned at LOW raw values.
+# cannibalization_risk is "lower is better": score 5 is assigned at LOW raw values.
 
 # --- Velocity (units/store/week) ---
 # Score 5: >= p75, Score 4: p50–p75, Score 3: p25–p50,
@@ -25,34 +24,14 @@ MARGIN_P50 = 0.5199
 MARGIN_P75 = 0.5564
 MARGIN_P90 = 0.6066
 
-# --- Shelf-space cost (annual USD) — lower is better ---
-# Score 5: ≤ p25, Score 4: p25–p50, Score 3: p50–p75,
-# Score 2: p75–p90, Score 1: > p90
-SHELF_P10 = 24128.67
-SHELF_P25 = 40136.32
-SHELF_P50 = 74765.20
-SHELF_P75 = 119627.83
-SHELF_P90 = 137925.29
-
-# --- Production complexity proxy (landed_cost/msrp ratio) — lower is better ---
-COMPLEX_P10 = 0.2284
-COMPLEX_P25 = 0.2475
-COMPLEX_P50 = 0.2701
-COMPLEX_P75 = 0.3012
-COMPLEX_P90 = 0.3167
-
 # --- Cannibalization risk (inverted velocity delta) — lower is better ---
 # 0.0 = no signal, positive = velocity drops in shared stores.
 #
-# HIGH / VERY_HIGH are fixed cutoffs, NOT percentiles of the shipped per-SKU
-# values. 36 of 50 SKUs are zeroed by the <3-solo-stores rule, so per-SKU
-# percentiles measure the zero mass, not cannibalization intensity (the shipped
-# p75 is 0.0191 — barely nonzero). These cutoffs are calibrated on the pre-zeroing
-# PAIRS distribution (int_cannibalization_pairs), where the metric is actually
-# defined — the 75th/90th percentiles among SKUs whose cannibalization is
-# measurable. See docs/scoring_methodology.md. (P10/P25/P50 are 0.0 either way.)
+# HIGH / VERY_HIGH are the p75 / p90 of the 36 SKUs where the metric can be
+# measured (3 or more solo stores), not of all 50. The other 14 are unmeasured
+# and set to 0.0, so they are left out. See docs/scoring_methodology.md.
 CANNIBAL_P10 = 0.0000
 CANNIBAL_P25 = 0.0000
 CANNIBAL_P50 = 0.0000
-CANNIBAL_HIGH = 0.0745       # pairs-distribution p75 (measurable-SKU high threshold)
-CANNIBAL_VERY_HIGH = 0.2054  # pairs-distribution p90 (measurable-SKU very-high threshold)
+CANNIBAL_HIGH = 0.0745       # p75 of the measurable SKUs
+CANNIBAL_VERY_HIGH = 0.2054  # p90 of the measurable SKUs

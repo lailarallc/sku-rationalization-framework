@@ -1,18 +1,14 @@
-"""Tests for the five pure dimension scoring functions."""
+"""Tests for the three pure dimension scoring functions."""
 
 import pytest
 from src.scoring.dimensions import (
     score_velocity,
     score_contribution_margin,
-    score_shelf_space_cost,
-    score_production_complexity,
     score_cannibalization_risk,
 )
 from src.scoring.constants import (
     VELOCITY_P10, VELOCITY_P25, VELOCITY_P50, VELOCITY_P75, VELOCITY_P90,
     MARGIN_P10, MARGIN_P25, MARGIN_P50, MARGIN_P75, MARGIN_P90,
-    SHELF_P10, SHELF_P25, SHELF_P50, SHELF_P75, SHELF_P90,
-    COMPLEX_P10, COMPLEX_P25, COMPLEX_P50, COMPLEX_P75, COMPLEX_P90,
     CANNIBAL_P50, CANNIBAL_HIGH, CANNIBAL_VERY_HIGH,
 )
 
@@ -77,57 +73,6 @@ class TestScoreContributionMargin:
         thresholds = [MARGIN_P10, MARGIN_P25, MARGIN_P50, MARGIN_P75, MARGIN_P90]
         outside = [t for t in thresholds if not -0.50 <= t <= 0.90]
         assert not outside, f"margin thresholds outside -0.50..0.90: {outside}"
-
-
-# --- score_shelf_space_cost ---
-
-class TestScoreShelfSpaceCost:
-    def test_at_p25_scores_5(self):
-        assert score_shelf_space_cost(SHELF_P25) == 5
-
-    def test_below_p25_scores_5(self):
-        assert score_shelf_space_cost(SHELF_P25 - 1) == 5
-
-    def test_at_p50_scores_4(self):
-        assert score_shelf_space_cost(SHELF_P50) == 4
-
-    def test_at_p75_scores_3(self):
-        assert score_shelf_space_cost(SHELF_P75) == 3
-
-    def test_at_p90_scores_2(self):
-        assert score_shelf_space_cost(SHELF_P90) == 2
-
-    def test_above_p90_scores_1(self):
-        assert score_shelf_space_cost(SHELF_P90 + 1) == 1
-
-    def test_lower_cost_better(self):
-        assert score_shelf_space_cost(SHELF_P10) == 5
-        assert score_shelf_space_cost(SHELF_P90 + 100) == 1
-
-
-# --- score_production_complexity ---
-
-class TestScoreProductionComplexity:
-    def test_at_p25_scores_5(self):
-        assert score_production_complexity(COMPLEX_P25) == 5
-
-    def test_below_p25_scores_5(self):
-        assert score_production_complexity(COMPLEX_P25 - 0.001) == 5
-
-    def test_at_p50_scores_4(self):
-        assert score_production_complexity(COMPLEX_P50) == 4
-
-    def test_at_p75_scores_3(self):
-        assert score_production_complexity(COMPLEX_P75) == 3
-
-    def test_at_p90_scores_2(self):
-        assert score_production_complexity(COMPLEX_P90) == 2
-
-    def test_above_p90_scores_1(self):
-        assert score_production_complexity(COMPLEX_P90 + 0.01) == 1
-
-    def test_very_low_ratio_scores_5(self):
-        assert score_production_complexity(0.10) == 5
 
 
 # --- score_cannibalization_risk ---
