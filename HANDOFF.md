@@ -9,6 +9,24 @@ For things that didn't work, see FAILURES.md.
 
 ---
 
+## 2026-12-03 (wrap): Score rebuilt and live; site and canon match it
+
+**Started from:** the five-measure score, which called 19 of 50 SKUs "kill".
+
+**Did:**
+- Rebuilt the score, renamed the one-flag label to Review, and set the 30-store minimum (`79836e6`, `4fb2030`, `16e4b5b`; DECISIONS 2026-12-02). Labels: 2 kill, 22 review, 18 maintain, 8 double down.
+- Brought the project brief up to date (`77bed7c`).
+- Updated the lailara-website pages and took the old video down (`abe364f`). Retired the old counts in the platform canon (`8c76aa3`). Updated the-ten-decisions' canon copy (`57a809f`).
+
+**State:** Live. All GitHub checks passed in the four repos. On this Windows machine the golden test fails because of line endings (FAILURES 2026-12-03). No database touched.
+
+**Next:**
+1. Re-record the SKU video.
+2. This repo's canon copy does not hold the six retired phrases yet. The drift check passes with them (tested); vendor them on the next canon refresh.
+3. Give `data/cinderhaven_scored.json` `eol=lf` in `.gitattributes`, so the golden test passes on Windows. Check the other hashed files at the same time.
+
+---
+
 ## 2026-06-29 — Live-site audit: 4 findings fixed
 
 **Started from:** User audited https://sku.lailarallc.com against the repo, filed 4 findings.

@@ -177,3 +177,21 @@ produce a durable rule.
 **Status:** Resolved (no fix needed)
 
 **Tags:** agent-output, false-positive, verification, path-resolution
+
+---
+
+### 2026-12-03 — Pushed while a local test was failing
+
+**Attempted:** Ran the tests and the push in one command, with the test output piped.
+
+**Why it didn't work:** The pipe hid the exit code, so one failure (103 passed, 1 failed) did not stop the push. The failing test was the golden hash. Windows had checked out `cinderhaven_scored.json` with CRLF line endings; the committed file has LF and matches the golden value.
+
+**What we tried instead:** Hashed the committed file (it matched) and read the GitHub result (golden passed).
+
+**Status:** The push was harmless. Open: `.gitattributes` has no `eol=lf` for hashed files.
+
+**Rule:** Run tests unpiped and push in a separate step, after reading the result. This covers every gate before a push: tests, drift check, label check, build.
+
+**Tags:** tests, push, piped-exit-code, crlf, golden, windows
+
+---
