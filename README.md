@@ -10,10 +10,10 @@ Given a brand's Postgres data, the framework:
 
 1. Scores every SKU (1–5) across three dimensions: velocity, contribution margin, and cannibalization risk
 2. Calibrates scoring thresholds from the portfolio's own p10/p25/p50/p75/p90 distributions — so about a quarter of SKUs are flagged on each measure whatever the line looks like (see [docs/scoring_methodology.md](docs/scoring_methodology.md))
-3. Assigns each SKU to one of four action buckets — double down, maintain, fix or kill, or kill — based on red-flag counts, not a weighted average that can hide a fatal flaw; a SKU at or above median velocity is never labeled kill
+3. Assigns each SKU to one of four action buckets — double down, maintain, review, or kill — based on red-flag counts, not a weighted average that can hide a fatal flaw; a SKU at or above median velocity is never labeled kill
 4. Exports a static JSON snapshot and serves an interactive demo with adjustable dimension weights, ranked charts, and click-through SKU detail
 
-The included Cinderhaven case study applies the framework to a 50-SKU portfolio across 6 retailers over a 3-year window. Result: 4 kill, 24 fix-or-kill, 16 maintain, 6 double down. Labels are relative to this portfolio: "kill" means "examine first", not "loses money". The data is synthetic.
+The included Cinderhaven case study applies the framework to a 50-SKU portfolio across 6 retailers over a 3-year window. Result: 4 kill, 24 review, 16 maintain, 6 double down. Labels are relative to this portfolio: "kill" means "examine first", not "loses money". The data is synthetic.
 
 ## Why it matters
 
@@ -24,7 +24,7 @@ Mid-size food brands routinely carry SKUs that earn less for their shelf space a
 - Cannibalization measured (via a cross-sectional velocity proxy), so cutting a SKU doesn't silently transfer its problem to a sibling product
 - Adjustable weights in the demo let stakeholders stress-test the ranking live — bucket assignment stays fixed, so the conversation can't be gamed
 
-In the case study, 28 of 50 SKUs (56%) landed in kill or fix-or-kill. That is partly the quartile effect.
+In the case study, 28 of 50 SKUs (56%) landed in kill or review. That is partly the quartile effect.
 
 ## Quick start
 
@@ -98,7 +98,7 @@ This framework is the basis of Lailara LLC's SKU Portfolio Audit engagement, whi
 
 - Full scored output for your portfolio
 - Examine-first list with the loaded contribution at stake for each SKU
-- Fix-or-kill action plan with one specific lever per SKU
+- Review plan with one specific lever per flagged SKU
 - Methodology doc and SQL queries for your internal team
 
 Contact: msshawnp@gmail.com

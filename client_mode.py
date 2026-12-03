@@ -39,7 +39,7 @@ TOOL_VERSION = "1.0"
 
 QUADRANT_LABELS = {
     "double_down": "Double down", "maintain": "Maintain",
-    "fix_or_kill": "Fix or kill", "kill": "Kill",
+    "review": "Review", "kill": "Kill",
     "insufficient_data": "Insufficient data",
 }
 
@@ -134,7 +134,7 @@ def run(config_path: str, input_path: str, out_dir: str, *, final: bool = False)
 def _summary_html(config, s, provenance: Provenance, *, draft: bool) -> str:
     esc = html.escape
     wl = s["window"].get("label") or ""
-    order = ["double_down", "maintain", "fix_or_kill", "kill", "insufficient_data"]
+    order = ["double_down", "maintain", "review", "kill", "insufficient_data"]
     q_rows = "".join(
         f"<tr><td>{esc(QUADRANT_LABELS.get(q, q))}</td><td class=num>{s['quadrant_counts'].get(q, 0)}</td></tr>"
         for q in order if s["quadrant_counts"].get(q, 0))

@@ -2,7 +2,7 @@
 
 Quadrant rules (applied in order):
   kill        : 2+ dimensions score <= 2, unless the guard applies
-  fix_or_kill : exactly 1 dimension scores <= 2, or the guard applies
+  review : exactly 1 dimension scores <= 2, or the guard applies
   double_down : no red flags AND every dimension scores >= 4
   maintain    : no red flags, but at least one dimension scores 3
 
@@ -40,9 +40,9 @@ def assign_quadrant(scores: dict[str, int | None]) -> str:
         return "insufficient_data"
     red_flags = sum(1 for v in values if v <= 2)
     if red_flags >= 2:
-        return "fix_or_kill" if scores["velocity"] >= GUARD_VELOCITY_SCORE else "kill"
+        return "review" if scores["velocity"] >= GUARD_VELOCITY_SCORE else "kill"
     if red_flags == 1:
-        return "fix_or_kill"
+        return "review"
     if min(values) >= 4:
         return "double_down"
     return "maintain"

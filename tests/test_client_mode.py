@@ -64,7 +64,7 @@ def test_clean_run_scores_via_engine(tmp_path):
     s = json.load(open(result["summary_json"], encoding="utf-8"))
     # each SKU gets a quadrant + three dimension scores from the real engine
     for r in s["skus"]:
-        assert r["quadrant"] in ("double_down", "maintain", "fix_or_kill", "kill", "insufficient_data")
+        assert r["quadrant"] in ("double_down", "maintain", "review", "kill", "insufficient_data")
         assert set(r["scores"]) == {"velocity", "contribution_margin", "cannibalization_risk"}
     html = open(result["report"], encoding="utf-8").read()
     assert "Meridian Farms" in html and "SHA-256" in html and "DRAFT" in html

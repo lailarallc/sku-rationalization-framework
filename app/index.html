@@ -77,9 +77,9 @@
         <div class="quadrant-card__label">Maintain</div>
         <div class="quadrant-card__desc">No flags: hold and monitor</div>
       </div>
-      <div class="quadrant-card quadrant-card--fix-or-kill" data-q="fix_or_kill" role="button" tabindex="0" aria-pressed="false">
-        <div class="quadrant-card__count" id="count-fix_or_kill">...</div>
-        <div class="quadrant-card__label">Fix or Kill</div>
+      <div class="quadrant-card quadrant-card--review" data-q="review" role="button" tabindex="0" aria-pressed="false">
+        <div class="quadrant-card__count" id="count-review">...</div>
+        <div class="quadrant-card__label">Review</div>
         <div class="quadrant-card__desc">One flag, or a fast seller with two: find the weakness and fix it</div>
       </div>
       <div class="quadrant-card quadrant-card--kill" data-q="kill" role="button" tabindex="0" aria-pressed="false">
@@ -94,7 +94,7 @@
       <ul class="reading-notes__list">
         <li><strong>Labels are relative to this portfolio.</strong> &ldquo;Kill&rdquo; means &ldquo;examine first.&rdquo; It does not mean the SKU loses money. Every SKU here has a positive loaded margin, before the shelf-cost assumption shown below.</li>
         <li><strong>The cut-offs are quartiles.</strong> About a quarter of SKUs are flagged on each measure whatever the line looks like. Velocity and margin each flag 13 of 50. Cannibalization can be measured for 36 SKUs and flags 9 of them.</li>
-        <li><strong>Fast sellers are never labeled kill.</strong> A SKU that sells at or above the portfolio&rsquo;s median velocity gets &ldquo;Fix or Kill&rdquo; at worst. This rule was added after the first results labeled two fast sellers &ldquo;Kill&rdquo; (CHP-PS-002 and CHP-PS-009).</li>
+        <li><strong>Fast sellers are never labeled kill.</strong> A SKU that sells at or above the portfolio&rsquo;s median velocity gets &ldquo;Review&rdquo; at worst. This rule was added after the first results labeled two fast sellers &ldquo;Kill&rdquo; (CHP-PS-002 and CHP-PS-009).</li>
       </ul>
     </section>
 
@@ -119,7 +119,7 @@
         <button class="bucket-btn bucket-btn--all is-active" data-q="">All SKUs</button>
         <button class="bucket-btn bucket-btn--double-down" data-q="double_down">Double Down</button>
         <button class="bucket-btn bucket-btn--maintain" data-q="maintain">Maintain</button>
-        <button class="bucket-btn bucket-btn--fix-or-kill" data-q="fix_or_kill">Fix or Kill</button>
+        <button class="bucket-btn bucket-btn--review" data-q="review">Review</button>
         <button class="bucket-btn bucket-btn--kill" data-q="kill">Kill</button>
       </div>
     </section>
@@ -183,7 +183,7 @@
           <option value="">All Buckets</option>
           <option value="double_down">Double Down</option>
           <option value="maintain">Maintain</option>
-          <option value="fix_or_kill">Fix or Kill</option>
+          <option value="review">Review</option>
           <option value="kill">Kill</option>
         </select>
         <span class="table-count" id="table-count"></span>

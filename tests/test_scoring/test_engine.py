@@ -61,7 +61,7 @@ class TestScoreSkuJsonOutputContract:
     breaks silently at runtime. These tests catch that at the Python layer.
     """
 
-    _VALID_QUADRANTS = {"double_down", "maintain", "fix_or_kill", "kill", "insufficient_data"}
+    _VALID_QUADRANTS = {"double_down", "maintain", "review", "kill", "insufficient_data"}
     _DIMENSIONS = {"velocity", "contribution_margin", "cannibalization_risk"}
 
     def test_score_values_are_integers_1_to_5_for_full_data(self):

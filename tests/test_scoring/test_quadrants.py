@@ -11,17 +11,17 @@ FIXTURES = [
     ((3, 3, 3), "maintain"),
     ((4, 3, 3), "maintain"),
     ((5, 5, 3), "maintain"),
-    ((2, 3, 3), "fix_or_kill"),
-    ((3, 1, 5), "fix_or_kill"),
-    ((5, 5, 2), "fix_or_kill"),
+    ((2, 3, 3), "review"),
+    ((3, 1, 5), "review"),
+    ((5, 5, 2), "review"),
     ((1, 1, 1), "kill"),
     ((2, 2, 3), "kill"),
     ((2, 5, 1), "kill"),
     # below-median velocity (score 3): the guard does not apply
     ((3, 2, 2), "kill"),
-    # at or above median velocity (4 and 5): the guard caps at fix_or_kill
-    ((4, 2, 2), "fix_or_kill"),
-    ((5, 1, 1), "fix_or_kill"),
+    # at or above median velocity (4 and 5): the guard caps at review
+    ((4, 2, 2), "review"),
+    ((5, 1, 1), "review"),
 ]
 _DIMS = ("velocity", "contribution_margin", "cannibalization_risk")
 

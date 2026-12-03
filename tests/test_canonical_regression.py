@@ -7,7 +7,7 @@ Canonical contract:
     - Retailers: Walmart, Costco, Whole Foods, Sprouts, Kroger, Regional Group
 
 This repo's scope:
-    - 50 SKUs scored into 4 quadrants (kill, fix_or_kill, maintain, double_down).
+    - 50 SKUs scored into 4 quadrants (kill, review, maintain, double_down).
     - 5 product lines.
     - Retailer dimension not directly in scored output (SKU-level scoring).
 """
@@ -78,9 +78,9 @@ class TestCinderhavenCanonicalRegression:
         count = sum(1 for s in scored["skus"] if s["quadrant"] == "kill")
         assert count == 4, f"Expected 4 kill, got {count}"
 
-    def test_quadrant_count_fix_or_kill(self, scored):
-        count = sum(1 for s in scored["skus"] if s["quadrant"] == "fix_or_kill")
-        assert count == 24, f"Expected 24 fix_or_kill, got {count}"
+    def test_quadrant_count_review(self, scored):
+        count = sum(1 for s in scored["skus"] if s["quadrant"] == "review")
+        assert count == 24, f"Expected 24 review, got {count}"
 
     def test_quadrant_count_maintain(self, scored):
         count = sum(1 for s in scored["skus"] if s["quadrant"] == "maintain")

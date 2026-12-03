@@ -116,12 +116,12 @@ Quadrant is determined by counting *red flags* (dimensions that score 2 or below
 | Red flag count | Action bucket |
 |----------------|---------------|
 | 2 or more | **Kill**: examine first |
-| Exactly 1 | **Fix or Kill**: find the weakness and fix it |
+| Exactly 1 | **Review**: find the weakness and fix it |
 | 0, but min score < 4 | **Maintain**: no critical failures; hold and optimize |
 | 0, and all scores ≥ 4 | **Double Down**: strong across all dimensions; invest and protect |
 
 **The guard.** A SKU that sells at or above the portfolio's median velocity is never
-labeled Kill. With two or more flags it gets Fix or Kill. This rule was added after the
+labeled Kill. With two or more flags it gets Review. This rule was added after the
 three-measure result labeled two fast sellers Kill: CHP-PS-002 (17.0 units per store per
 week, 43% margin) and CHP-PS-009 (13.8 units, 39% margin).
 

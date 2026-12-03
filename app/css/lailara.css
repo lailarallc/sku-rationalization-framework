@@ -47,7 +47,7 @@
   --card-item:     #ededed;
   --q-double-down: #158f75;
   --q-maintain:    #1f2e7a;
-  --q-fix-or-kill: #ee8a2a; /* Singapore-55 — warning signal */
+  --q-review: #ee8a2a; /* Singapore-55 — warning signal */
   --sg-55:         #ee8a2a;
   --sg-95:         #fdeee0;
   --sg-20:         #7a3d10;
@@ -196,7 +196,7 @@ body {
 .quadrant-card.is-dimmed { opacity: 0.4; }
 .quadrant-card--double-down { border-left-color: var(--q-double-down); }
 .quadrant-card--maintain    { border-left-color: var(--q-maintain); }
-.quadrant-card--fix-or-kill { border-left-color: var(--q-fix-or-kill); }
+.quadrant-card--review { border-left-color: var(--q-review); }
 .quadrant-card--kill        { border-left-color: var(--q-kill); }
 .quadrant-card__count {
   font-family: var(--font-serif);
@@ -207,7 +207,7 @@ body {
 }
 .quadrant-card--double-down .quadrant-card__count { color: var(--q-double-down); }
 .quadrant-card--maintain    .quadrant-card__count { color: var(--q-maintain); }
-.quadrant-card--fix-or-kill .quadrant-card__count { color: var(--q-fix-or-kill); }
+.quadrant-card--review .quadrant-card__count { color: var(--q-review); }
 .quadrant-card--kill        .quadrant-card__count { color: var(--q-kill); }
 .quadrant-card__label {
   font-size: 13px;
@@ -341,7 +341,7 @@ body {
 .bucket-btn--all.is-active         { background: var(--text-primary); }
 .bucket-btn--double-down.is-active { background: var(--q-double-down); }
 .bucket-btn--maintain.is-active    { background: var(--q-maintain); }
-.bucket-btn--fix-or-kill.is-active { background: var(--q-fix-or-kill); }
+.bucket-btn--review.is-active { background: var(--q-review); }
 .bucket-btn--kill.is-active        { background: var(--q-kill-fill); }
 
 /* ─── Charts ─────────────────────────────────────────── */
@@ -453,7 +453,7 @@ body {
 }
 .badge--double-down { background: var(--hk-dark-light); color: var(--q-double-down); }
 .badge--maintain    { background: var(--chicago-95); color: var(--q-maintain); }
-.badge--fix-or-kill { background: var(--sg-95); color: var(--sg-20); }
+.badge--review { background: var(--sg-95); color: var(--sg-20); }
 .badge--kill        { background: var(--red-95); color: var(--q-kill); }
 
 /* ─── Detail card ────────────────────────────────────── */

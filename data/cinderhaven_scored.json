@@ -6,7 +6,7 @@
     "quadrant_counts": {
       "double_down": 6,
       "maintain": 16,
-      "fix_or_kill": 24,
+      "review": 24,
       "kill": 4
     },
     "weights": {
@@ -177,7 +177,7 @@
         "cannibalization_risk": 1
       },
       "weighted_score": 3.0,
-      "quadrant": "fix_or_kill",
+      "quadrant": "review",
       "weights_used": {
         "velocity": 0.3333333333333333,
         "contribution_margin": 0.3333333333333333,
@@ -233,7 +233,7 @@
         "cannibalization_risk": 5
       },
       "weighted_score": 3.6667,
-      "quadrant": "fix_or_kill",
+      "quadrant": "review",
       "weights_used": {
         "velocity": 0.3333333333333333,
         "contribution_margin": 0.3333333333333333,
@@ -261,7 +261,7 @@
         "cannibalization_risk": 5
       },
       "weighted_score": 4.0,
-      "quadrant": "fix_or_kill",
+      "quadrant": "review",
       "weights_used": {
         "velocity": 0.3333333333333333,
         "contribution_margin": 0.3333333333333333,
@@ -317,7 +317,7 @@
         "cannibalization_risk": 2
       },
       "weighted_score": 3.3333,
-      "quadrant": "fix_or_kill",
+      "quadrant": "review",
       "weights_used": {
         "velocity": 0.3333333333333333,
         "contribution_margin": 0.3333333333333333,
@@ -373,7 +373,7 @@
         "cannibalization_risk": 5
       },
       "weighted_score": 4.0,
-      "quadrant": "fix_or_kill",
+      "quadrant": "review",
       "weights_used": {
         "velocity": 0.3333333333333333,
         "contribution_margin": 0.3333333333333333,
@@ -429,7 +429,7 @@
         "cannibalization_risk": 5
       },
       "weighted_score": 4.0,
-      "quadrant": "fix_or_kill",
+      "quadrant": "review",
       "weights_used": {
         "velocity": 0.3333333333333333,
         "contribution_margin": 0.3333333333333333,
@@ -457,7 +457,7 @@
         "cannibalization_risk": 5
       },
       "weighted_score": 3.6667,
-      "quadrant": "fix_or_kill",
+      "quadrant": "review",
       "weights_used": {
         "velocity": 0.3333333333333333,
         "contribution_margin": 0.3333333333333333,
@@ -485,7 +485,7 @@
         "cannibalization_risk": 5
       },
       "weighted_score": 4.0,
-      "quadrant": "fix_or_kill",
+      "quadrant": "review",
       "weights_used": {
         "velocity": 0.3333333333333333,
         "contribution_margin": 0.3333333333333333,
@@ -569,7 +569,7 @@
         "cannibalization_risk": 5
       },
       "weighted_score": 3.3333,
-      "quadrant": "fix_or_kill",
+      "quadrant": "review",
       "weights_used": {
         "velocity": 0.3333333333333333,
         "contribution_margin": 0.3333333333333333,
@@ -625,7 +625,7 @@
         "cannibalization_risk": 1
       },
       "weighted_score": 2.3333,
-      "quadrant": "fix_or_kill",
+      "quadrant": "review",
       "weights_used": {
         "velocity": 0.3333333333333333,
         "contribution_margin": 0.3333333333333333,
@@ -681,7 +681,7 @@
         "cannibalization_risk": 5
       },
       "weighted_score": 3.6667,
-      "quadrant": "fix_or_kill",
+      "quadrant": "review",
       "weights_used": {
         "velocity": 0.3333333333333333,
         "contribution_margin": 0.3333333333333333,
@@ -709,7 +709,7 @@
         "cannibalization_risk": 5
       },
       "weighted_score": 4.0,
-      "quadrant": "fix_or_kill",
+      "quadrant": "review",
       "weights_used": {
         "velocity": 0.3333333333333333,
         "contribution_margin": 0.3333333333333333,
@@ -737,7 +737,7 @@
         "cannibalization_risk": 3
       },
       "weighted_score": 3.0,
-      "quadrant": "fix_or_kill",
+      "quadrant": "review",
       "weights_used": {
         "velocity": 0.3333333333333333,
         "contribution_margin": 0.3333333333333333,
@@ -793,7 +793,7 @@
         "cannibalization_risk": 5
       },
       "weighted_score": 3.6667,
-      "quadrant": "fix_or_kill",
+      "quadrant": "review",
       "weights_used": {
         "velocity": 0.3333333333333333,
         "contribution_margin": 0.3333333333333333,
@@ -821,7 +821,7 @@
         "cannibalization_risk": 1
       },
       "weighted_score": 2.3333,
-      "quadrant": "fix_or_kill",
+      "quadrant": "review",
       "weights_used": {
         "velocity": 0.3333333333333333,
         "contribution_margin": 0.3333333333333333,
@@ -849,7 +849,7 @@
         "cannibalization_risk": 5
       },
       "weighted_score": 3.3333,
-      "quadrant": "fix_or_kill",
+      "quadrant": "review",
       "weights_used": {
         "velocity": 0.3333333333333333,
         "contribution_margin": 0.3333333333333333,
@@ -961,7 +961,7 @@
         "cannibalization_risk": 3
       },
       "weighted_score": 3.0,
-      "quadrant": "fix_or_kill",
+      "quadrant": "review",
       "weights_used": {
         "velocity": 0.3333333333333333,
         "contribution_margin": 0.3333333333333333,
@@ -989,7 +989,7 @@
         "cannibalization_risk": 2
       },
       "weighted_score": 3.3333,
-      "quadrant": "fix_or_kill",
+      "quadrant": "review",
       "weights_used": {
         "velocity": 0.3333333333333333,
         "contribution_margin": 0.3333333333333333,
@@ -1045,7 +1045,7 @@
         "cannibalization_risk": 5
       },
       "weighted_score": 4.0,
-      "quadrant": "fix_or_kill",
+      "quadrant": "review",
       "weights_used": {
         "velocity": 0.3333333333333333,
         "contribution_margin": 0.3333333333333333,
@@ -1101,7 +1101,7 @@
         "cannibalization_risk": 5
       },
       "weighted_score": 4.0,
-      "quadrant": "fix_or_kill",
+      "quadrant": "review",
       "weights_used": {
         "velocity": 0.3333333333333333,
         "contribution_margin": 0.3333333333333333,
@@ -1157,7 +1157,7 @@
         "cannibalization_risk": 5
       },
       "weighted_score": 3.6667,
-      "quadrant": "fix_or_kill",
+      "quadrant": "review",
       "weights_used": {
         "velocity": 0.3333333333333333,
         "contribution_margin": 0.3333333333333333,
@@ -1185,7 +1185,7 @@
         "cannibalization_risk": 5
       },
       "weighted_score": 3.6667,
-      "quadrant": "fix_or_kill",
+      "quadrant": "review",
       "weights_used": {
         "velocity": 0.3333333333333333,
         "contribution_margin": 0.3333333333333333,
@@ -1241,7 +1241,7 @@
         "cannibalization_risk": 5
       },
       "weighted_score": 3.3333,
-      "quadrant": "fix_or_kill",
+      "quadrant": "review",
       "weights_used": {
         "velocity": 0.3333333333333333,
         "contribution_margin": 0.3333333333333333,
@@ -1409,7 +1409,7 @@
         "cannibalization_risk": 2
       },
       "weighted_score": 2.6667,
-      "quadrant": "fix_or_kill",
+      "quadrant": "review",
       "weights_used": {
         "velocity": 0.3333333333333333,
         "contribution_margin": 0.3333333333333333,

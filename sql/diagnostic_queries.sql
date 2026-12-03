@@ -48,7 +48,7 @@ ORDER BY product_line;
 -- ============================================================================
 -- 2. KILL CANDIDATES — FULL DETAIL
 --    SKUs with 2+ dimensions scoring <= 2 (red flags). Shows which dimensions
---    are failing so the fix-or-kill decision can be made on specifics.
+--    are failing so each decision can be made on specifics.
 -- ============================================================================
 
 WITH dim_scores AS (

@@ -132,6 +132,12 @@ Each entry:
 
 ---
 
+### 2026-12-02 — The one-flag label is "Review", not "Fix or Kill"
+- **Decision (owner):** Rename label and key (`fix_or_kill` to `review`) in the scored JSON, page, methodology, SQL and tests.
+- **Why:** Six of the ten fastest sellers carry one flag. "Or kill" is not credible on them.
+- **Scope:** Older history entries, plans and briefs keep the old name. The Singapore-55 color decision now applies to Review.
+- **Do not:** Deploy without the platform's canon producer, which still reads `meta.quadrant_counts.fix_or_kill`.
+
 ## Reversed / Superseded
 
 [Nothing yet]

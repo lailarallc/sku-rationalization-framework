@@ -25,16 +25,16 @@ const DIM_RAW_KEYS = {
 const Q_COLORS = {
   double_down: '#158f75',
   maintain:    '#1f2e7a',
-  fix_or_kill: '#ee8a2a',
+  review: '#ee8a2a',
   kill:        '#b82d4a', // Tokyo berry: red is never a FILL; #cc100a stays ink-only
 };
 const Q_LABELS = {
   double_down: 'Double Down',
   maintain:    'Maintain',
-  fix_or_kill: 'Fix or Kill',
+  review: 'Review',
   kill:        'Kill',
 };
-const Q_ORDER = ['kill', 'fix_or_kill', 'maintain', 'double_down'];
+const Q_ORDER = ['kill', 'review', 'maintain', 'double_down'];
 
 // ─── Utilities ────────────────────────────────────────────────────────────────
 
@@ -94,8 +94,8 @@ function renderHeroFinding() {
   if (!el || !allSkus.length) return;
   const n = q => allSkus.filter(s => s.quadrant === q).length;
   el.textContent =
-    `${n('kill')} of ${allSkus.length} SKUs are labeled kill (examine first) and ${n('fix_or_kill')} ` +
-    `fix or kill, relative to the rest of this portfolio.`;
+    `${n('kill')} of ${allSkus.length} SKUs are labeled kill (examine first) and ${n('review')} ` +
+    `are labeled review, relative to the rest of this portfolio.`;
 }
 
 function usd(v) {
@@ -271,7 +271,7 @@ function resetWeights() {
 // ─── Summary cards ────────────────────────────────────────────────────────────
 
 function renderSummaryCards() {
-  const counts = { double_down: 0, maintain: 0, fix_or_kill: 0, kill: 0 };
+  const counts = { double_down: 0, maintain: 0, review: 0, kill: 0 };
   allSkus.forEach(s => { counts[getQuadrant(s)]++; });
   Object.keys(counts).forEach(q => {
     document.getElementById(`count-${q}`).textContent = counts[q];
