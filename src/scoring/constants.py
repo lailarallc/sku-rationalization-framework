@@ -26,12 +26,12 @@ MARGIN_P90 = 0.6066
 
 # --- Cannibalization risk (inverted velocity delta) — lower is better ---
 # 0.0 = no signal, positive = velocity drops in shared stores.
-#
-# HIGH / VERY_HIGH are the p75 / p90 of the 36 SKUs where the metric can be
-# measured (3 or more solo stores), not of all 50. The other 14 are unmeasured
-# and set to 0.0, so they are left out. See docs/scoring_methodology.md.
+# Only SKUs with 30+ solo stores are measured; the rest are set to 0.0.
+# HIGH / VERY_HIGH are the p75 / p90 of the measured SKUs, refreshed only
+# when at least 10 are measured. See docs/scoring_methodology.md.
+# The values below date from the old 3-store minimum (36 SKUs measured).
 CANNIBAL_P10 = 0.0000
 CANNIBAL_P25 = 0.0000
 CANNIBAL_P50 = 0.0000
-CANNIBAL_HIGH = 0.0745       # p75 of the measurable SKUs
-CANNIBAL_VERY_HIGH = 0.2054  # p90 of the measurable SKUs
+CANNIBAL_HIGH = 0.0745       # p75
+CANNIBAL_VERY_HIGH = 0.2054  # p90

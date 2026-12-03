@@ -21,7 +21,7 @@ classified **`insufficient_data`**, never scored with invented numbers.
 |---|---|---|
 | `uspw` | number | Units per store per week (velocity). |
 | `loaded_margin_pct` | number | Loaded contribution-margin rate (may be negative). |
-| `cannibalization_risk` | number (0..1) | Cannibalization risk; blank → 0 (absence of signal ≠ missing data). |
+| `cannibalization_risk` | number (0..1) | Cannibalization risk; leave blank for a SKU with fewer than 30 solo stores; blank → 0 (absence of signal ≠ missing data). |
 
 ## Weights (engagement.yml, optional)
 

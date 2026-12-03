@@ -138,6 +138,14 @@ Each entry:
 - **Scope:** Older history entries, plans and briefs keep the old name. The Singapore-55 color decision now applies to Review.
 - **Do not:** Deploy without the platform's canon producer, which still reads `meta.quadrant_counts.fix_or_kill`.
 
+### 2026-12-02 — Cannibalization counts only with 30 or more solo stores
+- **Decision (owner, signed):** Minimum 3 becomes 30. Labels go from 4/24/16/6 to 2 kill, 22 review, 18 maintain, 8 double down. Keep the measure for real data.
+- **Why:** The 9 flags rested on 5 to 28 stores, none stood out from noise, and the platform's scan generator (703f54e) has no cannibalization effect. The raw drops are store-mix differences.
+- **Disclosed, not tuned:** 30 was chosen after seeing the labels. Page and methodology say so. Only CHP-SC-001 (51 stores) is measured, so the score is velocity and margin in practice.
+- **Engineering call, for review:** calibrate.py replaces the cannibalization cut-offs only when 10 or more SKUs are measured; one SKU has no percentiles. Solo-store counts in the snapshot come from the offline generator replay, which reproduces all 50 velocities and 36 risk figures.
+- **Scope:** src/scoring, run_scoring.py, calibrate.py, sql, app, docs, data, tests. Platform canon changes with the deploy.
+- **Supersedes:** the "fewer than 3 solo stores" line of the 2026-05 missing-data decision.
+
 ## Reversed / Superseded
 
 [Nothing yet]

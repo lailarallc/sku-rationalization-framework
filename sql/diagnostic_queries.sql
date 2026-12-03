@@ -21,7 +21,7 @@ WITH scored AS (
         m.loaded_margin_pct,
         -- Shelf cost (information only; one average year of promotion)
         s.active_store_count * 400 + s.annual_promo_cost / 3.0 AS annual_shelf_cost,
-        -- Cannibalization (proxy; NULL = fewer than 3 solo stores)
+        -- Cannibalization (proxy; NULL = fewer than 30 solo stores)
         GREATEST(0, COALESCE(-cp.velocity_delta_pct, 0)) AS cannibalization_risk
     FROM raw.product_master pm
     JOIN (
@@ -32,7 +32,7 @@ WITH scored AS (
     JOIN public_intermediate.int_loaded_contribution_by_sku m ON pm.sku = m.sku
     JOIN public_intermediate.int_shelf_space_cost_by_sku s ON pm.sku = s.sku
     LEFT JOIN public_intermediate.int_cannibalization_pairs cp
-        ON pm.sku = cp.sku AND cp.solo_stores >= 3
+        ON pm.sku = cp.sku AND cp.solo_stores >= 30
 )
 SELECT
     product_line,
@@ -89,7 +89,7 @@ WITH dim_scores AS (
     JOIN public_intermediate.int_loaded_contribution_by_sku m ON pm.sku = m.sku
     JOIN public_intermediate.int_shelf_space_cost_by_sku s ON pm.sku = s.sku
     LEFT JOIN public_intermediate.int_cannibalization_pairs cp
-        ON pm.sku = cp.sku AND cp.solo_stores >= 3
+        ON pm.sku = cp.sku AND cp.solo_stores >= 30
 ),
 with_counts AS (
     SELECT *,
@@ -140,7 +140,7 @@ WITH kill_skus AS (
         JOIN (SELECT sku, AVG(units_sold) AS uspw FROM raw.scan_data GROUP BY sku) v ON pm.sku = v.sku
         JOIN public_intermediate.int_loaded_contribution_by_sku m ON pm.sku = m.sku
         LEFT JOIN public_intermediate.int_cannibalization_pairs cp
-            ON pm.sku = cp.sku AND cp.solo_stores >= 3
+            ON pm.sku = cp.sku AND cp.solo_stores >= 30
     ) t
     WHERE red_flags >= 2
       AND uspw < 8.3338  -- guard: velocity p50
@@ -174,7 +174,7 @@ SELECT
     ROUND(GREATEST(0, -cp.velocity_delta_pct)::numeric, 4) AS cannibalization_risk,
     cp.methodology_note
 FROM public_intermediate.int_cannibalization_pairs cp
-WHERE cp.solo_stores >= 3
+WHERE cp.solo_stores >= 30
   AND cp.velocity_delta_pct < 0   -- only SKUs with measurable cannibalization signal
 ORDER BY cp.velocity_delta_pct ASC;
 

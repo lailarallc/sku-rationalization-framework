@@ -25,6 +25,17 @@ from src.scoring.constants import (
     VELOCITY_P75,
 )
 
+# Fewest solo stores (stores carrying no sibling SKU) for the cannibalization
+# figure to count. Chosen after seeing the labels; docs/scoring_methodology.md says so.
+MIN_SOLO_STORES = 30
+
+
+def measured_cannibalization(risk: float | None, solo_stores: int | None) -> float | None:
+    """The risk if enough solo stores stand behind it, else None (not measured)."""
+    if risk is None or solo_stores is None or solo_stores < MIN_SOLO_STORES:
+        return None
+    return risk
+
 
 def score_velocity(uspw: float | None) -> int | None:
     """Score velocity (units/store/week). Higher is better."""
@@ -68,7 +79,7 @@ def score_cannibalization_risk(cannibalization_risk: float) -> int:
     A value of 0 means no measurable cannibalization signal.
     A positive value means velocity drops when sibling SKUs are present.
 
-    Caller passes 0.0 when the raw value is None (< 3 solo stores);
+    Caller passes 0.0 when the raw value is None (fewer than MIN_SOLO_STORES solo stores);
     absence of signal is treated as no penalty, not missing data.
     """
     if cannibalization_risk == 0.0:

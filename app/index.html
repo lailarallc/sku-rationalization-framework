@@ -41,7 +41,7 @@
     </div>
     <div class="detail-card__dims" id="dc-dims"></div>
     <p class="detail-card__note">
-      Scores 1 to 5, portfolio-relative. Cannibalization via proxy (cross-sectional).
+      Scores 1 to 5, portfolio-relative. Cannibalization flags no SKU in this dataset.
       Loaded margins run 31% to 62% before shelf cost, which is shown but not scored.
     </p>
   </aside>
@@ -70,7 +70,7 @@
       <div class="quadrant-card quadrant-card--double-down" data-q="double_down" role="button" tabindex="0" aria-pressed="false">
         <div class="quadrant-card__count" id="count-double_down">...</div>
         <div class="quadrant-card__label">Double Down</div>
-        <div class="quadrant-card__desc">Strong on all three measures: invest and protect</div>
+        <div class="quadrant-card__desc">Strong on every measure: invest and protect</div>
       </div>
       <div class="quadrant-card quadrant-card--maintain" data-q="maintain" role="button" tabindex="0" aria-pressed="false">
         <div class="quadrant-card__count" id="count-maintain">...</div>
@@ -93,8 +93,9 @@
       <h2 class="section-title">How to Read the Labels</h2>
       <ul class="reading-notes__list">
         <li><strong>Labels are relative to this portfolio.</strong> &ldquo;Kill&rdquo; means &ldquo;examine first.&rdquo; It does not mean the SKU loses money. Every SKU here has a positive loaded margin, before the shelf-cost assumption shown below.</li>
-        <li><strong>The cut-offs are quartiles.</strong> About a quarter of SKUs are flagged on each measure whatever the line looks like. Velocity and margin each flag 13 of 50. Cannibalization can be measured for 36 SKUs and flags 9 of them.</li>
-        <li><strong>Fast sellers are never labeled kill.</strong> A SKU that sells at or above the portfolio&rsquo;s median velocity gets &ldquo;Review&rdquo; at worst. This rule was added after the first results labeled two fast sellers &ldquo;Kill&rdquo; (CHP-PS-002 and CHP-PS-009).</li>
+        <li><strong>The cut-offs are quartiles.</strong> About a quarter of SKUs are flagged on velocity, and about a quarter on margin, whatever the line looks like. Each flags 13 of 50.</li>
+        <li><strong>In this dataset the cannibalization measure flags no SKU.</strong> The synthetic sales data has no cannibalization effect built in, and only <span id="cannibal-measurable">1</span> SKU has enough solo stores to measure (stores where it is the only SKU from its product line). The tool therefore works here as a two-measure score, on velocity and margin. The measure stays in the tool for real data. The minimum of <span id="cannibal-min">30</span> solo stores was chosen after seeing the labels.</li>
+        <li><strong>Fast sellers are never labeled kill.</strong> A SKU that sells at or above the portfolio&rsquo;s median velocity gets &ldquo;Review&rdquo; at worst. This rule was added after the first results labeled two fast sellers &ldquo;Kill&rdquo; (CHP-PS-002 and CHP-PS-009). With the 30-store minimum it changes no label.</li>
       </ul>
     </section>
 
@@ -148,7 +149,7 @@
         </div>
         <div class="chart-panel">
           <h2 class="chart-title">Cannibalization Risk</h2>
-          <p class="chart-subtitle">Velocity erosion from sister SKUs. Higher score = less cannibalization. Dashed line = score of 3.</p>
+          <p class="chart-subtitle">Flags no SKU in this dataset. 49 of 50 SKUs have too few solo stores to measure and score 5 by default. Dashed line = score of 3.</p>
           <div id="chart-dim-cannibalization_risk" class="chart-container"></div>
         </div>
       </div>
@@ -213,7 +214,7 @@
     <div class="site-footer__inner">
       <span class="site-footer__source">
         Source: Cinderhaven Postgres, 2023 to 2026 window &middot;
-        Cannibalization via proxy (cross-sectional velocity comparison) &middot;
+        Cannibalization via proxy, flags no SKU in this dataset &middot;
         All margins portfolio-relative (loaded, 31% to 62%)
       </span>
       <a class="site-footer__methodology" href="docs/scoring_methodology.md">Scoring methodology</a>

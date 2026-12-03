@@ -21,6 +21,7 @@ import psycopg2
 import psycopg2.extras
 
 from src.scoring.db import connect
+from src.scoring.dimensions import MIN_SOLO_STORES, measured_cannibalization
 from src.scoring.engine import score_sku
 from src.scoring.quadrants import DEFAULT_WEIGHTS
 from src.scoring.shelf import STORE_RATE, annual_promo_cost, annual_shelf_cost, sensitivity
@@ -87,7 +88,8 @@ SELECT
     s.active_store_count,
     s.promo_total,
     sc.wholesale_price,
-    c.cannibalization_risk
+    c.cannibalization_risk,
+    COALESCE(c.solo_stores, 0) AS solo_stores
 FROM raw.product_master pm
 LEFT JOIN (
     SELECT sku, AVG(units_sold) AS uspw
@@ -106,10 +108,9 @@ LEFT JOIN (
 ) s ON pm.sku = s.sku
 LEFT JOIN raw.sku_costs sc ON pm.sku = sc.sku
 LEFT JOIN (
-    SELECT sku,
+    SELECT sku, solo_stores,
            GREATEST(0, COALESCE(-velocity_delta_pct, 0)) AS cannibalization_risk
     FROM public_intermediate.int_cannibalization_pairs
-    WHERE solo_stores >= 3
 ) c ON pm.sku = c.sku
 ORDER BY pm.product_line, pm.sku
 """
@@ -131,6 +132,7 @@ def snapshot_rows(path: Path) -> list[dict]:
             "sku": s["sku"],
             "product_line": s["product_line"],
             **s["raw"],
+            "solo_stores": s["solo_stores"],
             "active_store_count": s["shelf"]["active_stores"],
             "promo_total": s["shelf"]["promo_total"],
             "wholesale_price": s["shelf"]["wholesale_price"],
@@ -202,13 +204,13 @@ def main() -> None:
             product_line=row["product_line"],
             uspw=float(row["uspw"]) if row["uspw"] is not None else None,
             loaded_margin_pct=float(row["loaded_margin_pct"]) if row["loaded_margin_pct"] is not None else None,
-            cannibalization_risk=(
-                float(row["cannibalization_risk"])
-                if row["cannibalization_risk"] is not None
-                else None
+            cannibalization_risk=measured_cannibalization(
+                float(row["cannibalization_risk"]) if row["cannibalization_risk"] is not None else None,
+                row["solo_stores"],
             ),
             weights=custom_weights,
         )
+        result["solo_stores"] = int(row["solo_stores"])
         result["shelf"] = shelf_info(row)
         scored.append(result)
 
@@ -232,6 +234,11 @@ def main() -> None:
             "sku_count": len(scored),
             "quadrant_counts": quadrant_counts,
             "weights": custom_weights if custom_weights is not None else DEFAULT_WEIGHTS,
+            "cannibalization": {
+                "min_solo_stores": MIN_SOLO_STORES,
+                "measurable": sum(s["solo_stores"] >= MIN_SOLO_STORES for s in scored),
+                "flagged": sum(s["scores"]["cannibalization_risk"] <= 2 for s in scored),
+            },
             "shelf_store_rate": STORE_RATE,
             "shelf_skus_losing_money": sensitivity(scored),
             "methodology_note": (

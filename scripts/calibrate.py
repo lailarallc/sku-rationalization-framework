@@ -24,7 +24,12 @@ import psycopg2.extras
 
 # Allow running as `python scripts/calibrate.py` from the project root
 sys.path.insert(0, str(Path(__file__).parent.parent))
+from src.scoring import constants  # noqa: E402
 from src.scoring.db import connect, load_env  # noqa: E402
+from src.scoring.dimensions import MIN_SOLO_STORES  # noqa: E402
+
+# A 90th percentile needs at least ten SKUs.
+MIN_MEASURABLE_SKUS = 10
 
 _DEFAULT_ENV = Path(__file__).parent.parent.parent.parent / "active datasources" / "cinderhaven-data-platform" / ".env"
 PLATFORM_ENV = Path(os.environ["CINDERHAVEN_ENV"]) if "CINDERHAVEN_ENV" in os.environ else _DEFAULT_ENV
@@ -54,8 +59,9 @@ PERCENTILE_SQLS = {
         FROM public_intermediate.int_loaded_contribution_by_sku
         WHERE loaded_margin_pct IS NOT NULL
     """,
-    "cannibalization": """
+    "cannibalization": f"""
         SELECT
+            COUNT(*) AS n,
             percentile_cont(0.10) WITHIN GROUP (ORDER BY cannibalization_risk) AS p10,
             percentile_cont(0.25) WITHIN GROUP (ORDER BY cannibalization_risk) AS p25,
             percentile_cont(0.50) WITHIN GROUP (ORDER BY cannibalization_risk) AS p50,
@@ -64,7 +70,7 @@ PERCENTILE_SQLS = {
         FROM (
             SELECT GREATEST(0, COALESCE(-velocity_delta_pct, 0)) AS cannibalization_risk
             FROM public_intermediate.int_cannibalization_pairs
-            WHERE solo_stores >= 3
+            WHERE solo_stores >= {MIN_SOLO_STORES}
         ) t
     """,
 }
@@ -90,6 +96,15 @@ def fetch_percentiles(conn: psycopg2.extensions.connection) -> dict:
                 flat_key = f"{prefix}_{pct_key}"
                 result[flat_key] = float(val) if val is not None else None
     return result
+
+
+def keep_cannibal_cutoffs_if_too_few(p: dict) -> None:
+    """With too few measurable SKUs, keep the cut-offs already in constants.py."""
+    n = p.pop("cannibal_n")
+    if n < MIN_MEASURABLE_SKUS:
+        print(f"  cannibalization: {n:.0f} measurable SKUs, keeping existing cut-offs")
+        for pct, name in (("p10", "P10"), ("p25", "P25"), ("p50", "P50"), ("p75", "HIGH"), ("p90", "VERY_HIGH")):
+            p[f"cannibal_{pct}"] = getattr(constants, f"CANNIBAL_{name}")
 
 
 def validate_percentiles(p: dict) -> None:
@@ -190,14 +205,14 @@ def render_constants(p: dict) -> str:
 
         # --- Cannibalization risk (inverted velocity delta) — lower is better ---
         # 0.0 = no signal, positive = velocity drops in shared stores.
-        # HIGH / VERY_HIGH are the p75 / p90 of the SKUs where the metric can be
-        # measured (3 or more solo stores), not of all SKUs. Unmeasured SKUs are
-        # set to 0.0 and left out. See docs/scoring_methodology.md.
+        # Only SKUs with {MIN_SOLO_STORES}+ solo stores are measured; the rest are set to 0.0.
+        # HIGH / VERY_HIGH are the p75 / p90 of the measured SKUs, refreshed only
+        # when at least {MIN_MEASURABLE_SKUS} are measured. See docs/scoring_methodology.md.
         CANNIBAL_P10 = {p['cannibal_p10']:.4f}
         CANNIBAL_P25 = {p['cannibal_p25']:.4f}
         CANNIBAL_P50 = {p['cannibal_p50']:.4f}
-        CANNIBAL_HIGH = {p['cannibal_p75']:.4f}       # p75 of the measurable SKUs
-        CANNIBAL_VERY_HIGH = {p['cannibal_p90']:.4f}  # p90 of the measurable SKUs
+        CANNIBAL_HIGH = {p['cannibal_p75']:.4f}       # p75
+        CANNIBAL_VERY_HIGH = {p['cannibal_p90']:.4f}  # p90
     """)
 
 
@@ -213,6 +228,7 @@ def main() -> None:
     print("Querying percentile distributions...")
     p = fetch_percentiles(conn)
     conn.close()
+    keep_cannibal_cutoffs_if_too_few(p)
 
     print("Percentile results:")
     for key, val in p.items():

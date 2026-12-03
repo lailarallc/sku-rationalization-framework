@@ -17,7 +17,7 @@ import pytest
 ROOT = Path(__file__).resolve().parent.parent
 SCORED = ROOT / "data" / "cinderhaven_scored.json"
 
-GOLDEN_SHA256_PREFIX = "b21d27bb58b403f5"
+GOLDEN_SHA256_PREFIX = "36413ec6f9e0bd4b"
 
 
 @pytest.fixture(scope="module")
@@ -40,7 +40,7 @@ def test_sku_count(scored):
 
 def test_quadrant_distribution(scored):
     counts = dict(collections.Counter(s["quadrant"] for s in scored["skus"]))
-    assert counts == {"review": 24, "kill": 4, "maintain": 16, "double_down": 6}
+    assert counts == {"review": 22, "kill": 2, "maintain": 18, "double_down": 8}
     assert scored["meta"]["quadrant_counts"] == counts
 
 

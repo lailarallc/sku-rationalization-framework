@@ -76,19 +76,19 @@ class TestCinderhavenCanonicalRegression:
 
     def test_quadrant_count_kill(self, scored):
         count = sum(1 for s in scored["skus"] if s["quadrant"] == "kill")
-        assert count == 4, f"Expected 4 kill, got {count}"
+        assert count == 2, f"Expected 2 kill, got {count}"
 
     def test_quadrant_count_review(self, scored):
         count = sum(1 for s in scored["skus"] if s["quadrant"] == "review")
-        assert count == 24, f"Expected 24 review, got {count}"
+        assert count == 22, f"Expected 22 review, got {count}"
 
     def test_quadrant_count_maintain(self, scored):
         count = sum(1 for s in scored["skus"] if s["quadrant"] == "maintain")
-        assert count == 16, f"Expected 16 maintain, got {count}"
+        assert count == 18, f"Expected 18 maintain, got {count}"
 
     def test_quadrant_count_double_down(self, scored):
         count = sum(1 for s in scored["skus"] if s["quadrant"] == "double_down")
-        assert count == 6, f"Expected 6 double_down, got {count}"
+        assert count == 8, f"Expected 8 double_down, got {count}"
 
     def test_quadrant_meta_matches_actual(self, scored):
         """meta.quadrant_counts should match actual data."""
@@ -136,6 +136,17 @@ class TestCinderhavenCanonicalRegression:
             again = score_sku(s["sku"], s["product_line"], **s["raw"])
             assert (again["scores"], again["quadrant"]) == (s["scores"], s["quadrant"]), s["sku"]
 
+    def test_cannibalization_counts_only_with_enough_solo_stores(self, scored):
+        from src.scoring.dimensions import MIN_SOLO_STORES
+        assert MIN_SOLO_STORES == 30
+        measured = [s["sku"] for s in scored["skus"] if s["solo_stores"] >= MIN_SOLO_STORES]
+        assert measured == ["CHP-SC-001"]
+        assert all(s["scores"]["cannibalization_risk"] == 5 for s in scored["skus"])
+        assert scored["meta"]["cannibalization"] == {"min_solo_stores": 30, "measurable": 1, "flagged": 0}
+
+    def test_kills_are_the_two_signed_skus(self, scored):
+        assert sorted(s["sku"] for s in scored["skus"] if s["quadrant"] == "kill") == ["CHP-SC-006", "CHP-SC-008"]
+
     def test_no_sku_at_or_above_median_velocity_is_kill(self, scored):
         fast = sorted(scored["skus"], key=lambda s: -s["raw"]["uspw"])[:25]
         assert [s["sku"] for s in fast if s["quadrant"] == "kill"] == []
@@ -149,5 +160,8 @@ class TestCinderhavenCanonicalRegression:
                 assert bad not in text, f"{f} contains {bad!r}"
         page = " ".join((ROOT / "app/index.html").read_text(encoding="utf-8").split())
         for notice in ("Synthetic data.", "relative to this portfolio", "examine first",
-                       "About a quarter of SKUs", "median velocity", "$400 is an assumption"):
+                       "About a quarter of SKUs", "median velocity", "$400 is an assumption",
+                       "In this dataset the cannibalization measure flags no SKU",
+                       "no cannibalization effect built in", "stays in the tool for real data",
+                       "chosen after seeing the labels"):
             assert notice in page, notice

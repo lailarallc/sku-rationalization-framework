@@ -9,11 +9,11 @@ A multi-dimensional SKU scoring and visualization framework for specialty food b
 Given a brand's Postgres data, the framework:
 
 1. Scores every SKU (1–5) across three dimensions: velocity, contribution margin, and cannibalization risk
-2. Calibrates scoring thresholds from the portfolio's own p10/p25/p50/p75/p90 distributions — so about a quarter of SKUs are flagged on each measure whatever the line looks like (see [docs/scoring_methodology.md](docs/scoring_methodology.md))
+2. Calibrates scoring thresholds from the portfolio's own p10/p25/p50/p75/p90 distributions — so about a quarter of SKUs are flagged on velocity and on margin whatever the line looks like (see [docs/scoring_methodology.md](docs/scoring_methodology.md))
 3. Assigns each SKU to one of four action buckets — double down, maintain, review, or kill — based on red-flag counts, not a weighted average that can hide a fatal flaw; a SKU at or above median velocity is never labeled kill
 4. Exports a static JSON snapshot and serves an interactive demo with adjustable dimension weights, ranked charts, and click-through SKU detail
 
-The included Cinderhaven case study applies the framework to a 50-SKU portfolio across 6 retailers over a 3-year window. Result: 4 kill, 24 review, 16 maintain, 6 double down. Labels are relative to this portfolio: "kill" means "examine first", not "loses money". The data is synthetic.
+The included Cinderhaven case study applies the framework to a 50-SKU portfolio across 6 retailers over a 3-year window. Result: 2 kill, 22 review, 18 maintain, 8 double down. In this dataset the cannibalization measure flags no SKU: the synthetic sales data has no cannibalization effect built in, and only one SKU has enough solo stores (30) to measure. The minimum was chosen after seeing the labels. Labels are relative to this portfolio: "kill" means "examine first", not "loses money". The data is synthetic.
 
 ## Why it matters
 
@@ -21,10 +21,10 @@ Mid-size food brands routinely carry SKUs that earn less for their shelf space a
 
 - A defensible, data-calibrated kill list instead of opinions about "brand-building" SKUs
 - Shelf cost shown for information, with its $400-per-store assumption and sensitivity stated
-- Cannibalization measured (via a cross-sectional velocity proxy), so cutting a SKU doesn't silently transfer its problem to a sibling product
+- Cannibalization measured (via a cross-sectional velocity proxy) where a SKU has 30 or more solo stores. It flags nothing in the case study and stays in the tool for real data
 - Adjustable weights in the demo let stakeholders stress-test the ranking live — bucket assignment stays fixed, so the conversation can't be gamed
 
-In the case study, 28 of 50 SKUs (56%) landed in kill or review. That is partly the quartile effect.
+In the case study, 24 of 50 SKUs (48%) landed in kill or review. That is partly the quartile effect.
 
 ## Quick start
 
@@ -33,7 +33,7 @@ Requires Python 3.13+.
 ```bash
 pip install -r requirements.txt
 
-# Run the test suite (100 tests, no database needed)
+# Run the test suite (104 tests, no database needed)
 python -m pytest tests/ -v
 
 # View the demo locally (uses the committed data snapshot)
@@ -60,7 +60,7 @@ python run_scoring.py --weights vel=0.4,margin=0.4,cannibal=0.2
 - **Scoring engine:** Python 3.13, `psycopg2`
 - **Data source:** Cinderhaven Postgres on Fly.io (dbt-modeled intermediate views)
 - **Demo tool:** Static HTML + Plotly.js 2.27 + Lailara Design System v2 (no build step)
-- **Tests:** pytest — 100 tests, including a canonical-regression suite guarding the scored JSON artifact
+- **Tests:** pytest — 104 tests, including a canonical-regression suite guarding the scored JSON artifact
 - **Deployment:** nginx (Docker) on Fly.io (`Dockerfile`, `fly.toml`)
 
 ## Project structure

@@ -100,3 +100,23 @@ class TestScoreCannibalizationRisk:
 
     def test_return_type_is_int(self):
         assert isinstance(score_cannibalization_risk(0.0), int)
+
+
+class TestMeasuredCannibalization:
+    def test_minimum_boundary(self):
+        from src.scoring.dimensions import MIN_SOLO_STORES, measured_cannibalization
+        assert measured_cannibalization(0.25, MIN_SOLO_STORES) == 0.25
+        assert measured_cannibalization(0.25, MIN_SOLO_STORES - 1) is None
+        assert measured_cannibalization(0.25, None) is None
+        assert measured_cannibalization(None, 100) is None
+
+
+def test_calibrate_keeps_cutoffs_when_too_few_skus_are_measured():
+    from scripts.calibrate import keep_cannibal_cutoffs_if_too_few
+    few = {"cannibal_n": 1.0, "cannibal_p75": 0.0, "cannibal_p90": 0.0}
+    keep_cannibal_cutoffs_if_too_few(few)
+    assert (few["cannibal_p75"], few["cannibal_p90"]) == (CANNIBAL_HIGH, CANNIBAL_VERY_HIGH)
+    assert "cannibal_n" not in few
+    enough = {"cannibal_n": 10.0, "cannibal_p75": 0.3, "cannibal_p90": 0.4}
+    keep_cannibal_cutoffs_if_too_few(enough)
+    assert enough == {"cannibal_p75": 0.3, "cannibal_p90": 0.4}

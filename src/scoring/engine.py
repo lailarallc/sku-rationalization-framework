@@ -26,7 +26,7 @@ def score_sku(
     table has no row for this SKU — those SKUs are classified as
     "insufficient_data" rather than scored normally.
 
-    cannibalization_risk of None (fewer than 3 solo stores) is treated as 0.0:
+    cannibalization_risk of None (too few solo stores to measure) is treated as 0.0:
     absence of a cannibalization signal is not the same as missing data.
     """
     safe_cannibal = cannibalization_risk if cannibalization_risk is not None else 0.0

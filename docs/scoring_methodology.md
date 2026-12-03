@@ -52,7 +52,7 @@ Cinderhaven is a fictional brand. All data is synthetic.
 **Direction:** Lower is better (inverted scoring).  
 **Data source:** `public_intermediate.int_cannibalization_pairs`
 
-**Methodology note:** This is a *proxy* (cross-sectional velocity comparison), not a rigorous difference-in-differences estimate. Store-level authorizations are overwhelmingly concentrated in a single wave at the start of the data window (9,943 of 9,992 authorization events fall in calendar 2023, zero in 2024, and a 49-event tranche in 2025 (span 2023-01-01 to 2025-11-07)), leaving no pre-authorization scan history to serve as a DiD baseline. The proxy compares velocity in stores where a SKU is alone in its product line versus stores where sibling SKUs are also present. SKUs with fewer than 3 solo stores are treated as having no measurable signal (score 5). Because more than half the portfolio shows no cannibalization signal, the p50 threshold is 0.000 and no SKU is assigned a score of 4. In practice scores fall at 5, 3, 2, or 1.
+**Methodology note:** This is a *proxy* (cross-sectional velocity comparison), not a rigorous difference-in-differences estimate. Store-level authorizations are overwhelmingly concentrated in a single wave at the start of the data window (9,943 of 9,992 authorization events fall in calendar 2023, zero in 2024, and a 49-event tranche in 2025 (span 2023-01-01 to 2025-11-07)), leaving no pre-authorization scan history to serve as a DiD baseline. The proxy compares velocity in stores where a SKU is alone in its product line versus stores where sibling SKUs are also present. SKUs with fewer than 30 solo stores (stores where the SKU is the only one from its product line) are treated as not measured and score 5. Because the p50 threshold is 0.000, no SKU can score 4.
 
 | Score | Threshold |
 |-------|-----------|
@@ -62,11 +62,22 @@ Cinderhaven is a fictional brand. All data is synthetic.
 | 2 | ≤ 0.2054 (very high) |
 | 1 | > 0.2054 |
 
-**How these thresholds are set.** Cannibalization can be measured for 36 of the 50
-SKUs (3 or more solo stores). The other 14 are set to 0.000, which scores 5. The two
-cut-offs (0.0745 and 0.2054) are the 75th and 90th percentiles of the 36 measurable
-SKUs, so a quarter of them, 9 SKUs, are flagged. Many flags rest on few solo stores:
-the 9 flagged SKUs have between 5 and 28 each.
+**In this dataset the cannibalization measure flags no SKU.** The synthetic sales data
+has no cannibalization effect built in, and only one SKU (CHP-SC-001, 51 solo stores)
+has enough solo stores to measure. The other 49 score 5 by default. The tool therefore
+works here as a two-measure score, on velocity and margin. The measure stays in the tool
+for real data.
+
+**Why the minimum is 30 solo stores.** It is a common rule of thumb, not a proof. It
+replaced a minimum of 3, under which 36 SKUs were measured and 9 were flagged on 5 to 28
+solo stores each. None of those 9 drops stood out from random noise. Compared only with
+stores of the same retailer and size, the largest drop was 2.8% and four showed no drop.
+**The minimum was chosen after seeing the labels.** Moving from 3 to 30 changed them
+from 4 kill, 24 review, 16 maintain and 6 double down to 2, 22, 18 and 8.
+
+**The cut-offs.** 0.0745 and 0.2054 are the 75th and 90th percentiles of the 36 SKUs
+measured under the old minimum. They decide no label here. `scripts/calibrate.py`
+replaces them only when at least 10 SKUs reach the minimum. Recalibrate them on real data.
 
 ---
 
@@ -97,7 +108,7 @@ line, and weeks of sales per minimum run again follows velocity.
 
 ## Threshold Calibration
 
-All thresholds are derived from the actual percentile distribution of each dimension across the 50-SKU portfolio. They are not intuition-based. Because velocity and margin cut-offs are quartiles of the same 50 SKUs, 13 SKUs are flagged on each whatever the line looks like. No fixed velocity hurdle is used: the platform's retailer floors are shares of category sales, which this tool does not hold.
+Velocity and margin thresholds are derived from the actual percentile distribution of each dimension across the 50-SKU portfolio. They are not intuition-based. Because velocity and margin cut-offs are quartiles of the same 50 SKUs, 13 SKUs are flagged on each whatever the line looks like. No fixed velocity hurdle is used: the platform's retailer floors are shares of category sales, which this tool does not hold.
 
 To recalibrate against updated data:
 ```bash
@@ -123,7 +134,7 @@ Quadrant is determined by counting *red flags* (dimensions that score 2 or below
 **The guard.** A SKU that sells at or above the portfolio's median velocity is never
 labeled Kill. With two or more flags it gets Review. This rule was added after the
 three-measure result labeled two fast sellers Kill: CHP-PS-002 (17.0 units per store per
-week, 43% margin) and CHP-PS-009 (13.8 units, 39% margin).
+week, 43% margin) and CHP-PS-009 (13.8 units, 39% margin). With the 30-store minimum it changes no label.
 
 ---
 

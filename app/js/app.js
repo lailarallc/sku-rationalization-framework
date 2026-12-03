@@ -98,6 +98,8 @@ function renderHeroFinding() {
     `are labeled review, relative to the rest of this portfolio.`;
 }
 
+let cannibalMin = 30;
+
 function usd(v) {
   return v == null ? 'n/a' : `$${v.toLocaleString('en-US', { maximumFractionDigits: 0 })}`;
 }
@@ -127,6 +129,8 @@ async function init() {
 
     renderHeroFinding();
     renderShelfInfo(json.meta);
+    document.getElementById('cannibal-measurable').textContent = json.meta.cannibalization.measurable;
+    document.getElementById('cannibal-min').textContent = cannibalMin = json.meta.cannibalization.min_solo_stores;
     populateLineFilter();
     initSliders();
     renderSummaryCards();
@@ -555,6 +559,9 @@ function showDetailCard(skuCode) {
     const rawVal = sku.raw[rawKey];
     const units  = DIM_RAW_UNITS[rawKey];
     const pct    = (score / 5) * 100;
+    const rawTip = dim === 'cannibalization_risk' && sku.solo_stores < cannibalMin
+      ? `Not measured: ${sku.solo_stores} solo stores, ${cannibalMin} needed. Scores 5 by default`
+      : `${formatRaw(rawVal, rawKey)} ${units}`;
 
     let fillClass = 'dim-row__bar-fill--high';
     if (score <= 2) fillClass = 'dim-row__bar-fill--low';
@@ -567,7 +574,7 @@ function showDetailCard(skuCode) {
       <div class="dim-row__bar-track">
         <div class="dim-row__bar-fill ${fillClass}" style="width:${pct}%"></div>
       </div>
-      <span class="dim-row__score" title="${formatRaw(rawVal, rawKey)} ${units}">${score}/5</span>
+      <span class="dim-row__score" title="${esc(rawTip)}">${score}/5</span>
     `;
     dimsEl.appendChild(row);
   });
