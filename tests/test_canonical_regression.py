@@ -102,9 +102,13 @@ class TestCinderhavenCanonicalRegression:
         )
 
     def test_quadrants_sum_to_total(self, scored):
-        """All 4 quadrant counts should sum to 50."""
+        """All 4 quadrant counts should sum to the canon SKU count."""
         total = sum(scored["meta"]["quadrant_counts"].values())
-        assert total == 50, f"Quadrant counts sum to {total}, expected 50"
+        canon = json.loads(
+            (Path(__file__).resolve().parent.parent / "reference" / "canonical_values.json").read_text(encoding="utf-8")
+        )
+        expected = canon["universe"]["skus_total"]["all_time"]
+        assert total == expected, f"Quadrant counts sum to {total}, expected {expected}"
 
     # ------------------------------------------------------------------
     # Score structure

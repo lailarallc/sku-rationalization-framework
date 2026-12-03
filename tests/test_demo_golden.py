@@ -17,6 +17,9 @@ import pytest
 ROOT = Path(__file__).resolve().parent.parent
 SCORED = ROOT / "data" / "cinderhaven_scored.json"
 
+SKU_COUNT = json.loads(
+    (Path(__file__).resolve().parent.parent / "reference" / "canonical_values.json").read_text(encoding="utf-8")
+)["universe"]["skus_total"]["all_time"]
 GOLDEN_SHA256_PREFIX = "28647230ce946838"
 
 
@@ -34,8 +37,8 @@ def test_scored_json_sha256():
 
 
 def test_sku_count(scored):
-    assert scored["meta"]["sku_count"] == 50
-    assert len(scored["skus"]) == 50
+    assert scored["meta"]["sku_count"] == SKU_COUNT
+    assert len(scored["skus"]) == SKU_COUNT
 
 
 def test_quadrant_distribution(scored):
