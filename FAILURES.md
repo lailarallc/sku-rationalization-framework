@@ -195,3 +195,15 @@ produce a durable rule.
 **Tags:** tests, push, piped-exit-code, crlf, golden, windows
 
 ---
+
+### 2026-12-07 — Windows autocrlf breaks hash checks on vendored and data files
+
+**Attempted:** Vendor plotly-2.27.0.min.js with its existing SRI hash, and run the local test suite.
+
+**Why it didn't work:** With `core.autocrlf=true` a checkout rewrites line endings, which changes the bytes: the SRI hash would fail in the browser, and `test_scored_json_sha256` fails locally on the CRLF copy of data/cinderhaven_scored.json.
+
+**What we tried instead:** Marked `app/js/vendor/** -text` in .gitattributes; the sha test passes in CI on LF bytes.
+
+**Status:** Resolved for the vendor file; local sha test still fails on Windows checkouts
+
+**Tags:** crlf, autocrlf, sri, sha256, windows, vendoring

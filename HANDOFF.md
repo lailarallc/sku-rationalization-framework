@@ -9,6 +9,16 @@ For things that didn't work, see FAILURES.md.
 
 ---
 
+## 2026-12-07 16:47 (wrap): Prompt B wording and display fixes
+
+**Started from:** Prompt B, job 5: Plotly loaded from cdn.plot.ly; when blocked, the charts and the table were empty.
+
+**Did:** PR #2 (`pb/narrow-375`), merged by the owner. Vendored `plotly-2.27.0.min.js` at `app/js/vendor/` (SHA-384 matches the existing SRI hash, MIT header intact) and added `app/js/vendor/** -text` to `.gitattributes` so autocrlf cannot break the hash. With every offsite request aborted, all 4 charts and the 50-row table render.
+
+**State:** Merged to main.
+
+**Next:** Open: the minified file references `plotly.min.js.LICENSE.txt`, not vendored; `init()` still draws charts before the table, so a Plotly failure still blanks the table. Remove worktree `sku-rationalization-framework-pb-375` and delete the merged branch.
+
 ## 2026-12-03 (wrap): Score rebuilt and live; site and canon match it
 
 **Started from:** the five-measure score, which called 19 of 50 SKUs "kill".
