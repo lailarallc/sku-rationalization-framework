@@ -1,1 +1,4 @@
 * text=auto
+# Vendored libraries are byte-exact copies checked by the SRI hash in app/index.html;
+# no line-ending conversion.
+app/js/vendor/** -text
