@@ -672,3 +672,59 @@ body {
   max-width: var(--ll-body-max-width, 720px);
   margin: 6px 0 4px;
 }
+
+/* ─── Phones: tables stack ────────────────────────────── */
+/* Every data table stacks each row as a block of labeled lines: nothing
+   scrolls sideways, in a box or otherwise (owner rule, 2026-12-09). The SKU
+   code leads its block; every other cell prints its column name from
+   data-label. */
+@media (max-width: 640px) {
+  .table-wrapper { overflow-x: visible; }
+  .sku-table,
+  .sku-table tbody,
+  .sku-table tr,
+  .sku-table td {
+    display: block;
+    width: 100%;
+    box-sizing: border-box;
+  }
+  .sku-table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+  .sku-table tbody tr {
+    padding: 8px 0;
+    border-bottom: 1px solid var(--grid-line);
+  }
+  .sku-table tbody tr:last-child { border-bottom: none; }
+  .sku-table td {
+    border: none;
+    padding: 4px 12px;
+  }
+  .sku-table td[data-label] {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 12px;
+    text-align: right;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  .sku-table td[data-label]::before {
+    content: attr(data-label);
+    flex: 0 0 auto;
+    /* Keeps a value made of several pieces together on the right. */
+    margin-right: auto;
+    font-family: var(--font-sans);
+    font-size: 13px;
+    font-weight: 600;
+    text-align: left;
+    color: var(--text-secondary);
+  }
+  /* A blank cell would leave a bare label with nothing beside it. */
+  .sku-table td[data-label]:empty { display: none; }
+}
