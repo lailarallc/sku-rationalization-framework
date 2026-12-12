@@ -165,9 +165,9 @@
         SKUs for being in many stores, and per dollar of sales it repeats velocity.
       </p>
       <div class="table-wrapper">
-        <table class="sku-table">
-          <thead><tr><th>Cost per store</th><th>SKUs losing money</th></tr></thead>
-          <tbody id="shelf-tbody"></tbody>
+        <table class="sku-table" role="table">
+          <thead role="rowgroup"><tr role="row"><th role="columnheader">Cost per store</th><th role="columnheader">SKUs losing money</th></tr></thead>
+          <tbody id="shelf-tbody" role="rowgroup"></tbody>
         </table>
       </div>
       <p class="chart-subtitle shelf-note">Cost is assumed, per SKU per store per year. A SKU loses money here when its loaded margin does not cover that cost. <span id="shelf-kill-note"></span> Uses list wholesale price and average weekly units. Promotion is left out of this test because loaded margin already deducts it.</p>
@@ -190,20 +190,20 @@
         <span class="table-count" id="table-count"></span>
       </div>
       <div class="table-wrapper">
-        <table class="sku-table">
-          <thead>
-            <tr>
-              <th>SKU</th>
-              <th>Product Line</th>
-              <th class="dim-col" title="Velocity score (units/store/week)">Vel</th>
-              <th class="dim-col" title="Contribution margin score (loaded %)">Margin</th>
-              <th class="dim-col" title="Cannibalization risk score (velocity delta)">Cannibal</th>
-              <th>Score</th>
-              <th title="Information only. Not scored.">Shelf cost (info)</th>
-              <th>Bucket</th>
+        <table class="sku-table" role="table">
+          <thead role="rowgroup">
+            <tr role="row">
+              <th role="columnheader">SKU</th>
+              <th role="columnheader">Product Line</th>
+              <th role="columnheader" class="dim-col" title="Velocity score (units/store/week)">Vel</th>
+              <th role="columnheader" class="dim-col" title="Contribution margin score (loaded %)">Margin</th>
+              <th role="columnheader" class="dim-col" title="Cannibalization risk score (velocity delta)">Cannibal</th>
+              <th role="columnheader">Score</th>
+              <th role="columnheader" title="Information only. Not scored.">Shelf cost (info)</th>
+              <th role="columnheader">Bucket</th>
             </tr>
           </thead>
-          <tbody id="sku-tbody"></tbody>
+          <tbody id="sku-tbody" role="rowgroup"></tbody>
         </table>
       </div>
     </section>

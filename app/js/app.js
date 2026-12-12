@@ -49,6 +49,14 @@ function esc(s) {
     .replace(/"/g, '&quot;');
 }
 
+/** Column names for a table body's cells, read from the table's own header row.
+ *  They go in data-label, which the phone layout prints beside each value.
+ */
+function columnLabels(tbodyId) {
+  return [...document.getElementById(tbodyId).closest('table').querySelectorAll('thead th')]
+    .map(th => esc(th.textContent.trim()));
+}
+
 // ─── State ────────────────────────────────────────────────────────────────────
 
 let allSkus = [];
@@ -109,9 +117,11 @@ function renderShelfInfo(meta) {
   const total = withShelf.reduce((t, s) => t + s.shelf.annual_shelf_cost, 0);
   const promo = withShelf.reduce((t, s) => t + s.shelf.annual_promo_cost, 0);
   document.getElementById('shelf-store-share').textContent = `${Math.round((1 - promo / total) * 100)}%`;
+  // Both cells keep a label on phones: a bare dollar figure does not name its row.
+  const shelfLabels = columnLabels('shelf-tbody');
   document.getElementById('shelf-tbody').innerHTML = Object.entries(meta.shelf_skus_losing_money)
     .sort((a, b) => b[0] - a[0])
-    .map(([rate, n]) => `<tr><td>$${esc(rate)}</td><td>${n === 0 ? 'None' : `${n} of ${allSkus.length}`}</td></tr>`)
+    .map(([rate, n]) => `<tr role="row"><td role="cell" data-label="${shelfLabels[0]}">$${esc(rate)}</td><td role="cell" data-label="${shelfLabels[1]}">${n === 0 ? 'None' : `${n} of ${allSkus.length}`}</td></tr>`)
     .join('');
   const kills = allSkus.filter(s => s.quadrant === 'kill');
   const short = kills.filter(s =>
@@ -491,18 +501,21 @@ function renderTable() {
 
   if (sorted.length === 0) {
     const tr = document.createElement('tr');
-    tr.innerHTML = `<td colspan="8" style="text-align:center;color:var(--text-secondary);padding:24px;">No SKUs match this filter.</td>`;
+    tr.setAttribute('role', 'row');
+    tr.innerHTML = `<td role="cell" colspan="8" style="text-align:center;color:var(--text-secondary);padding:24px;">No SKUs match this filter.</td>`;
     tbody.appendChild(tr);
     return;
   }
 
+  const labels = columnLabels('sku-tbody');
   sorted.forEach(sku => {
     const tr = document.createElement('tr');
+    tr.setAttribute('role', 'row');
     tr.dataset.sku = sku.sku;
 
-    const dimCells = DIMS.map(d => {
+    const dimCells = DIMS.map((d, i) => {
       const s = sku.scores[d];
-      return `<td class="dim-col" style="color:${dimScoreColor(s)};font-weight:600;">${s}</td>`;
+      return `<td role="cell" data-label="${labels[2 + i]}" class="dim-col" style="color:${dimScoreColor(s)};font-weight:600;">${s}</td>`;
     }).join('');
 
     const score = computeScore(sku).toFixed(2);
@@ -510,12 +523,12 @@ function renderTable() {
     const qClass = q.replace('_', '-');
 
     tr.innerHTML = `
-      <td class="sku-code">${esc(sku.sku)}</td>
-      <td class="product-line">${esc(sku.product_line)}</td>
+      <td role="cell" class="sku-code">${esc(sku.sku)}</td>
+      <td role="cell" data-label="${labels[1]}" class="product-line">${esc(sku.product_line)}</td>
       ${dimCells}
-      <td class="score-cell" style="color:${compositeScoreColor(parseFloat(score))}">${score}</td>
-      <td class="dim-col">${usd(sku.shelf && sku.shelf.annual_shelf_cost)}</td>
-      <td><span class="badge badge--${esc(qClass)}">${Q_LABELS[q]}</span></td>
+      <td role="cell" data-label="${labels[2 + DIMS.length]}" class="score-cell" style="color:${compositeScoreColor(parseFloat(score))}">${score}</td>
+      <td role="cell" data-label="${labels[3 + DIMS.length]}" class="dim-col">${usd(sku.shelf && sku.shelf.annual_shelf_cost)}</td>
+      <td role="cell" data-label="${labels[4 + DIMS.length]}"><span class="badge badge--${esc(qClass)}">${Q_LABELS[q]}</span></td>
     `;
     tr.addEventListener('click', () => showDetailCard(sku.sku));
     tbody.appendChild(tr);
