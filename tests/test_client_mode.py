@@ -102,18 +102,32 @@ def test_insufficient_data_classified_not_guessed(tmp_path):
     assert s["skus"][0]["quadrant"] == "insufficient_data"
 
 
+_RANGE_HEADER = "sku,product_line,uspw,loaded_margin_pct,cannibalization_risk\n"
+_RANGE_CLEAN_ROW = "MF-001,Sauces,16.5,0.45,0.0\n"
+
+
+def _warnings_for(tmp_path, name, row):
+    result = client_mode.run(_cfg(tmp_path), _write(tmp_path, f"{name}.csv", _RANGE_HEADER + row),
+                             str(tmp_path / f"out-{name}"))
+    assert result["status"] == "ok", f"{name}: range problems warn, they must not block"
+    return result["n_warnings"]
+
+
 def test_preflight_warns_when_margin_entered_as_percent(tmp_path):
     # loaded_margin_pct is a rate (0.45). A percent column (45) would score
     # every SKU 5 on margin against the rate thresholds; preflight must warn.
-    pct = ("sku,product_line,uspw,loaded_margin_pct,cannibalization_risk\n"
-           "MF-001,Sauces,16.5,45,0.0\n")
-    rate = pct.replace(",45,", ",0.45,")
-    warned = client_mode.run(_cfg(tmp_path), _write(tmp_path, "p.csv", pct),
-                             str(tmp_path / "out-p"))
-    clean = client_mode.run(_cfg(tmp_path), _write(tmp_path, "r.csv", rate),
-                            str(tmp_path / "out-r"))
-    assert warned["status"] == clean["status"] == "ok"
-    assert warned["n_warnings"] == clean["n_warnings"] + 1
+    clean = _warnings_for(tmp_path, "clean", _RANGE_CLEAN_ROW)
+    warned = _warnings_for(tmp_path, "pct", "MF-001,Sauces,16.5,45,0.0\n")
+    assert clean == 0, f"clean baseline should have no warnings, got {clean}"
+    assert warned == 1, f"margin of 45 should add one warning, got {warned}"
+
+
+@pytest.mark.parametrize("risk", ["1.5", "-0.2"])
+def test_preflight_warns_when_cannibalization_risk_outside_0_to_1(tmp_path, risk):
+    clean = _warnings_for(tmp_path, "clean", _RANGE_CLEAN_ROW)
+    warned = _warnings_for(tmp_path, "risk", f"MF-001,Sauces,16.5,0.45,{risk}\n")
+    assert clean == 0, f"clean baseline should have no warnings, got {clean}"
+    assert warned == 1, f"cannibalization_risk {risk} should add one warning, got {warned}"
 
 
 def test_missing_required_column_blocks(tmp_path):
