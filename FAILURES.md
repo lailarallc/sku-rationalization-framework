@@ -204,6 +204,6 @@ produce a durable rule.
 
 **What we tried instead:** Marked `app/js/vendor/** -text` in .gitattributes; the sha test passes in CI on LF bytes.
 
-**Status:** Resolved for the vendor file; local sha test still fails on Windows checkouts
+**Status:** Resolved for the vendor file; local sha test still fails on Windows checkouts. Resolved 2026-12-16: `data/cinderhaven_scored.json text eol=lf` (b5b71be). An existing CRLF checkout needs the file re-checked-out once.
 
 **Tags:** crlf, autocrlf, sri, sha256, windows, vendoring

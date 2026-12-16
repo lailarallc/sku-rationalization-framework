@@ -68,7 +68,7 @@ Platform `int_loaded_contribution_by_sku` multiplied units by case_pack_qty (fix
 - [x] `python scripts\calibrate.py`; stop and show the diff if any threshold other than margin moves — velocity, shelf and cannibalization thresholds drifted (prod vs the local replica used on 2026-06-28); kept margin thresholds only
 - [x] Rescore; remove the strict xfail on `test_margin_thresholds_in_plausible_band_when_calibrated`; re-baseline the golden hash and quadrant-count tests — scored offline instead of `run_scoring.py` so only margin changed: new loaded margins read from prod, every other raw value from the previously committed JSON
 - [x] Copy sweep, final copy written in chat (applied 2026-09-28, one local commit per repo; not pushed): app/index.html "all margins negative" (lines 43, 135, 199), docs/scoring_methodology.md, README counts, dimensions.py docstring, website SKU audit + Ten Decisions pages, blog posts, canonical "19 of 50"
-- [ ] Push only after the copy sweep (push to main deploys)
+- [x] Push only after the copy sweep (push to main deploys) — done; superseded by the 2026-12-02 rescore, live site serves scoring v2 (checked 2026-12-16)
 
 ## Out of scope for this arc
 
@@ -94,6 +94,31 @@ The demo tool is hosted as a standalone public URL (GitHub Pages, Netlify, or St
 - [x] SQL queries runnable against Cinderhaven platform
 - [x] Methodology doc in repo, linked from demo tool
 - [ ] Demo tool cross-linked from Velocity Decision Tool portfolio page (deferred)
+
+---
+
+## Improvement arc — 2026-12-16
+
+**Goal:** Improvement pass: close the open HANDOFF items (Windows golden hash, table blanked by chart failure), fix docs that no longer match the repo, and guard client mode against a percent-entered margin.
+
+**Why this arc, why now:** Scheduled /improve batch (owner: no questions). Open items from HANDOFF 2026-12-03 and 2026-12-07, FAILURES 2026-12-03/2026-12-07, and the 2026-09-23 audit. Audit found: golden test fails on Windows checkouts; a Plotly failure empties the SKU table; README quick start 404s from a fresh clone and names Fly.io as the deploy; client mode accepts margin in percent silently; client-mode CI used the pre-transfer repo URL and told readers to set a repo-level secret.
+
+**Tasks:**
+- [x] `.gitattributes`: `data/cinderhaven_scored.json text eol=lf` (b5b71be)
+- [x] app.js: table and controls before charts; `renderCharts()` catches missing or failing Plotly (539b9e7, 697f09a)
+- [x] README quick start stages data into `app/`; deployment line names Cloudflare Pages (7b36e3f)
+- [x] client_mode preflight warns on margin > 1.0 and cannibalization outside 0..1, with tests (9681cd1, f6502a3)
+- [x] client-mode.yml: lailarallc repo URL, v0.2.2 notes, org-secret hint (f21f7ed)
+
+**Out of scope (deferred, with reason):**
+- Retire the stale Fly app and remove Dockerfile/fly.toml/nginx.conf — production/account action, owner's call (Needs you in HANDOFF).
+- Per-client threshold calibration in client mode — methodology ruling, owner's call.
+- Vendor the six retired phrases into `reference/` canon — vendored canon file, owner-class; do on the next canon refresh.
+- Recalibrate velocity/cannibalization thresholds (still the 2026-06-28 replica values) — moves first-order figures.
+- Vendor `plotly.min.js.LICENSE.txt` — the MIT header is intact in the minified file; low value.
+- Return structured warning detail (column, rows) from `client_mode.run` — lailara_engagement exposes only the count on a passing run; needs a lib change at the source repo.
+
+**Definition of done:** `python -m pytest tests/` passes on a Windows checkout (107 passed); with Plotly removed or throwing, the page still shows all table rows and a chart-only notice; README steps serve the demo from a fresh clone; a client file with margin 45 produces one preflight warning.
 
 ---
 
@@ -156,3 +181,10 @@ The demo tool is hosted as a standalone public URL (GitHub Pages, Netlify, or St
 - **Top concerns:** Client mode scores client portfolios against Cinderhaven-calibrated thresholds (constants.py) with no per-client recalibration, so client quadrant deliverables are relative to the demo brand; loaded_margin_pct units are ambiguous (ratio vs %) for client input. Workflow state is stale: HANDOFF.md last entry 2026-06-29 despite the Aug client-mode/CI work, README says 92 tests (103 pass), and deploy docs disagree (Fly vs GitHub Pages vs Cloudflare Pages).
 - **Action taken:** Audit only — no fixes this session
 - **Next review:** 2026-12-22
+
+### 2026-12-16 — Improvement pass
+- **Trigger:** Scheduled review (/improve batch 2026-12-16, no-questions mode)
+- **What was reviewed:** Workflow files, code (app.js, client_mode.py, scoring, run_scoring), tests, CI workflows, README/INPUT-SPEC, git hygiene, gitleaks over full history, live deploy target, `run_scoring.py --from-snapshot` reproduces the committed JSON byte for byte; ce-code-review (8 reviewers)
+- **What was fixed:** LF checkout for the hashed snapshot; table renders before charts and survives a missing or failing Plotly; README local-run staging and deploy target; client-mode preflight range warnings (+3 tests); client-mode CI repo URL and secret hint
+- **Deferred:** Stale Fly app (owner), per-client calibration (owner), canon refresh (owner), threshold recalibration (owner), Plotly LICENSE.txt, structured warning detail in client-mode result
+- **Next review:** 2027-01-13

@@ -146,6 +146,13 @@ Each entry:
 - **Scope:** src/scoring, run_scoring.py, calibrate.py, sql, app, docs, data, tests. Platform canon changes with the deploy.
 - **Supersedes:** the "fewer than 3 solo stores" line of the 2026-05 missing-data decision.
 
+### 2026-12-16 — /improve batch calls (engineering, for owner review)
+- **Decision:** Mark the scored snapshot `text eol=lf` rather than `-text`. **Why:** the file is text and run_scoring.py writes LF; eol=lf keeps diffs readable and fixes the Windows hash.
+- **Decision:** Client-mode range problems warn, not block (`loaded_margin_pct` max 1.0; `cannibalization_risk` 0..1). No minimum on margin. **Why:** INPUT-SPEC allows negative margins; a block on a heuristic could stop a real engagement. A percent column is caught only if a value exceeds 1.0.
+- **Decision:** Point client-mode CI at `lailarallc/lailara-engagement`. **Why:** the old owner URL works only through GitHub's transfer redirect; fleet secrets are org-level. Not verifiable locally; the PR's client-mode job is the check.
+- **Safe defaults taken for the owner (not changed):** the stale Fly app and its config files stay; client-mode calibration stays Cinderhaven's; vendored canon files untouched; thresholds not recalibrated. Each is under Needs you in HANDOFF 2026-12-16.
+- **Scope:** .gitattributes, client_mode.py, INPUT-SPEC.md, .github/workflows/client-mode.yml
+
 ## Reversed / Superseded
 
 [Nothing yet]
