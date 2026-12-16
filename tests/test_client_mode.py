@@ -102,6 +102,20 @@ def test_insufficient_data_classified_not_guessed(tmp_path):
     assert s["skus"][0]["quadrant"] == "insufficient_data"
 
 
+def test_preflight_warns_when_margin_entered_as_percent(tmp_path):
+    # loaded_margin_pct is a rate (0.45). A percent column (45) would score
+    # every SKU 5 on margin against the rate thresholds; preflight must warn.
+    pct = ("sku,product_line,uspw,loaded_margin_pct,cannibalization_risk\n"
+           "MF-001,Sauces,16.5,45,0.0\n")
+    rate = pct.replace(",45,", ",0.45,")
+    warned = client_mode.run(_cfg(tmp_path), _write(tmp_path, "p.csv", pct),
+                             str(tmp_path / "out-p"))
+    clean = client_mode.run(_cfg(tmp_path), _write(tmp_path, "r.csv", rate),
+                            str(tmp_path / "out-r"))
+    assert warned["status"] == clean["status"] == "ok"
+    assert warned["n_warnings"] == clean["n_warnings"] + 1
+
+
 def test_missing_required_column_blocks(tmp_path):
     src = _write(tmp_path, "bad.csv", "sku,uspw\nMF-1,10\n")   # no product_line
     result = client_mode.run(_cfg(tmp_path), src, str(tmp_path / "out"))
