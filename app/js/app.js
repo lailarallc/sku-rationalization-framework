@@ -144,11 +144,12 @@ async function init() {
     populateLineFilter();
     initSliders();
     renderSummaryCards();
-    renderBarChart();
-    renderDimensionCharts();
+    // Table and controls first: they do not need Plotly, so a chart failure
+    // cannot leave the page without its SKU table.
     renderTable();
     wireEvents();
     syncBucketButtons('');
+    renderCharts();
 
   } catch (e) {
     const el = document.getElementById('load-error');
@@ -211,9 +212,8 @@ function wireEvents() {
 
 function onFiltersChange() {
   const activeQ = document.getElementById('q-filter').value;
-  renderBarChart();
-  renderDimensionCharts();
   renderTable();
+  renderCharts();
   updateQuadrantCardHighlights();
   syncBucketButtons(activeQ);
 }
@@ -261,9 +261,8 @@ function onSliderChange(changedDim) {
   clearTimeout(sliderDebounceTimer);
   sliderDebounceTimer = setTimeout(() => {
     renderSummaryCards();
-    renderBarChart();
-    renderDimensionCharts();
     renderTable();
+    renderCharts();
     if (pinnedSku) refreshDetailScore(pinnedSku);
   }, 80);
 }
@@ -276,9 +275,8 @@ function resetWeights() {
     document.getElementById(`sv-${d}`).textContent = `${Math.round(eq * 100)}%`;
   });
   renderSummaryCards();
-  renderBarChart();
-  renderDimensionCharts();
   renderTable();
+  renderCharts();
   if (pinnedSku) refreshDetailScore(pinnedSku);
 }
 
@@ -300,6 +298,22 @@ function updateQuadrantCardHighlights() {
     card.classList.toggle('is-dimmed', !!activeQ && q !== activeQ);
     card.setAttribute('aria-pressed', String(!!activeQ && q === activeQ));
   });
+}
+
+// ─── Charts ───────────────────────────────────────────────────────────────────
+
+/** Draw every Plotly chart. If Plotly did not load, say so once and leave the
+ *  table and controls working instead of throwing out of the caller.
+ */
+function renderCharts() {
+  if (typeof Plotly === 'undefined') {
+    const el = document.getElementById('load-error');
+    el.textContent = 'The charts could not load. The SKU table below still shows every score.';
+    el.hidden = false;
+    return;
+  }
+  renderBarChart();
+  renderDimensionCharts();
 }
 
 // ─── Bar chart ────────────────────────────────────────────────────────────────
