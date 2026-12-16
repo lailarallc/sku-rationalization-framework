@@ -306,14 +306,17 @@ function updateQuadrantCardHighlights() {
  *  table and controls working instead of throwing out of the caller.
  */
 function renderCharts() {
-  if (typeof Plotly === 'undefined') {
+  try {
+    if (typeof Plotly === 'undefined') throw new Error('Plotly did not load');
+    renderBarChart();
+    renderDimensionCharts();
+  } catch (e) {
+    // Charts only: the data loaded and the table is drawn, so do not let this
+    // reach init()'s "could not load data" message or abort the caller.
     const el = document.getElementById('load-error');
     el.textContent = 'The charts could not load. The SKU table below still shows every score.';
     el.hidden = false;
-    return;
   }
-  renderBarChart();
-  renderDimensionCharts();
 }
 
 // ─── Bar chart ────────────────────────────────────────────────────────────────
