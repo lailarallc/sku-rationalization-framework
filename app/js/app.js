@@ -153,7 +153,7 @@ async function init() {
 
   } catch (e) {
     const el = document.getElementById('load-error');
-    el.textContent = `Could not load data: ${e.message}. Serve this page over HTTP: run: python -m http.server 8000 (from repo root), then open http://localhost:8000/app/`;
+    el.textContent = `Could not load data: ${e.message}. Copy data/cinderhaven_scored.json into app/data/, run python -m http.server 8000 from the repo root, then open http://localhost:8000/app/`;
     el.hidden = false;
   }
 }
