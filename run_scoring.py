@@ -2,7 +2,7 @@
 
 Requires:
   - flyctl proxy running: `flyctl proxy 5432:5432 -a cinderhaven-db`
-  - POSTGRES_PASSWORD env var set (or .env in the cinderhaven-data-platform repo)
+  - POSTGRES_PASSWORD in this repo's gitignored .env (see .env.example)
 
 Usage:
     python run_scoring.py
@@ -71,12 +71,7 @@ def parse_weights(raw: str) -> dict[str, float]:
         raise SystemExit("Weights sum to zero — at least one dimension must have a positive weight")
     return {d: parsed[d] / total for d in all_dims}
 
-_DEFAULT_ENV = (
-    Path(__file__).parent.parent.parent
-    / "active datasources"
-    / "cinderhaven-data-platform"
-    / ".env"
-)
+_DEFAULT_ENV = Path(__file__).parent / ".env"  # this repo's gitignored .env
 PLATFORM_ENV = Path(os.environ["CINDERHAVEN_ENV"]) if "CINDERHAVEN_ENV" in os.environ else _DEFAULT_ENV
 
 QUERY = """

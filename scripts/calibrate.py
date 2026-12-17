@@ -6,7 +6,7 @@ to src/scoring/constants.py.
 
 Requires:
   - flyctl proxy running: `flyctl proxy 5432:5432 -a cinderhaven-db`
-  - POSTGRES_PASSWORD env var set (or .env in the cinderhaven-data-platform repo)
+  - POSTGRES_PASSWORD in this repo's gitignored .env (see .env.example)
 
 Usage:
     python scripts/calibrate.py
@@ -31,7 +31,7 @@ from src.scoring.dimensions import MIN_SOLO_STORES  # noqa: E402
 # A 90th percentile needs at least ten SKUs.
 MIN_MEASURABLE_SKUS = 10
 
-_DEFAULT_ENV = Path(__file__).parent.parent.parent.parent / "active datasources" / "cinderhaven-data-platform" / ".env"
+_DEFAULT_ENV = Path(__file__).parent.parent / ".env"  # this repo's gitignored .env
 PLATFORM_ENV = Path(os.environ["CINDERHAVEN_ENV"]) if "CINDERHAVEN_ENV" in os.environ else _DEFAULT_ENV
 
 

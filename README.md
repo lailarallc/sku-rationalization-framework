@@ -45,7 +45,7 @@ python -m http.server 8080
 # Open: http://localhost:8080/app/
 ```
 
-Re-scoring against the live Cinderhaven database additionally requires a flyctl proxy and credentials (`POSTGRES_PASSWORD` env var, or point `CINDERHAVEN_ENV` at a `.env` file):
+Re-scoring against the live Cinderhaven database additionally requires a flyctl proxy and credentials (`POSTGRES_PASSWORD` in this repo's gitignored `.env`, copied from `.env.example`; `CINDERHAVEN_ENV` can point at another file):
 
 ```bash
 flyctl proxy 5432:5432 -a cinderhaven-db   # in a separate terminal
