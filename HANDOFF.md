@@ -9,6 +9,28 @@ For things that didn't work, see FAILURES.md.
 
 ---
 
+## 2026-12-16 (/improve batch): improvement pass
+
+**Branch:** `claude/improve-2026-12-16`, worktree `C:\Users\mssha\projects\published\sku-rationalization-framework-improve-2026-12-16`. Local commits only; not pushed (push to main deploys).
+
+**Did:**
+- `.gitattributes` checks out `data/cinderhaven_scored.json` with LF; the golden sha test now passes on Windows (closes 2026-12-03 Next #3).
+- app.js draws the table and wires controls before the charts; `renderCharts()` shows a chart-only notice when Plotly is missing or throws (closes 2026-12-07 open item). Checked in a browser.
+- README quick start copies the data and methodology into `app/` (a fresh clone 404'd); deployment line says Cloudflare Pages.
+- client_mode preflight warns on `loaded_margin_pct` > 1.0 and `cannibalization_risk` outside 0..1; 3 new tests.
+- client-mode CI installs from `lailarallc/lailara-engagement`; the missing-token hint no longer says to set a repo-level secret.
+- Tests: 103 passed / 1 failed at baseline (golden hash, CRLF) → 107 passed.
+
+**Needs you:**
+1. `sku-rationalization-framework.fly.dev` is still up and serves the retired v1 snapshot (19 kill, "fix_or_kill"). Recommend: destroy the Fly app, then delete Dockerfile, fly.toml, nginx.conf in a follow-up commit.
+2. Client mode scores clients against Cinderhaven's thresholds (2026-09-23 audit critical). Recommend: calibrate from the client's own percentiles before any paid engagement; methodology ruling is yours.
+3. `reference/` canon copy still lacks the six retired phrases (2026-12-03 Next #2). Recommend: run `scripts/refresh_canonical.py` at the next canon refresh.
+4. Velocity and cannibalization thresholds in constants.py are the 2026-06-28 replica values; the next calibrate.py run will move labels. Recommend: leave until you decide to rescore.
+
+**Next:** Review and merge the branch (merge deploys to Cloudflare Pages). Watch the client-mode CI job on the PR: the URL change can only be verified there. Re-record the SKU video (still open from 2026-12-03).
+
+---
+
 ## 2026-12-07 16:47 (wrap): Prompt B wording and display fixes
 
 **Started from:** Prompt B, job 5: Plotly loaded from cdn.plot.ly; when blocked, the charts and the table were empty.

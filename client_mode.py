@@ -57,9 +57,13 @@ def _spec() -> PreflightSpec:
             # classified "insufficient_data", never guessed.
             ColumnSpec(name="uspw", dtype="number", required=False, allow_blank=True,
                        description="units per store per week (velocity)"),
+            # A rate, not a percent: 0.45, not 45. The thresholds are rates, so a
+            # percent column would score every SKU 5; values above 1.0 get a warning.
             ColumnSpec(name="loaded_margin_pct", dtype="number", required=False, allow_blank=True,
-                       description="loaded contribution margin rate"),
+                       maximum=1.0,
+                       description="loaded contribution margin rate (0.45 = 45%)"),
             ColumnSpec(name="cannibalization_risk", dtype="number", required=False, allow_blank=True,
+                       minimum=0.0, maximum=1.0,
                        description="cannibalization risk (0..1); blank -> 0"),
         ],
     )

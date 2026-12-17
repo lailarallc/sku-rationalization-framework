@@ -144,15 +144,16 @@ async function init() {
     populateLineFilter();
     initSliders();
     renderSummaryCards();
-    renderBarChart();
-    renderDimensionCharts();
+    // Table and controls first: they do not need Plotly, so a chart failure
+    // cannot leave the page without its SKU table.
     renderTable();
     wireEvents();
     syncBucketButtons('');
+    renderCharts();
 
   } catch (e) {
     const el = document.getElementById('load-error');
-    el.textContent = `Could not load data: ${e.message}. Serve this page over HTTP: run: python -m http.server 8000 (from repo root), then open http://localhost:8000/app/`;
+    el.textContent = `Could not load data: ${e.message}. Copy data/cinderhaven_scored.json into app/data/, run python -m http.server 8000 from the repo root, then open http://localhost:8000/app/`;
     el.hidden = false;
   }
 }
@@ -211,9 +212,8 @@ function wireEvents() {
 
 function onFiltersChange() {
   const activeQ = document.getElementById('q-filter').value;
-  renderBarChart();
-  renderDimensionCharts();
   renderTable();
+  renderCharts();
   updateQuadrantCardHighlights();
   syncBucketButtons(activeQ);
 }
@@ -261,9 +261,8 @@ function onSliderChange(changedDim) {
   clearTimeout(sliderDebounceTimer);
   sliderDebounceTimer = setTimeout(() => {
     renderSummaryCards();
-    renderBarChart();
-    renderDimensionCharts();
     renderTable();
+    renderCharts();
     if (pinnedSku) refreshDetailScore(pinnedSku);
   }, 80);
 }
@@ -276,9 +275,8 @@ function resetWeights() {
     document.getElementById(`sv-${d}`).textContent = `${Math.round(eq * 100)}%`;
   });
   renderSummaryCards();
-  renderBarChart();
-  renderDimensionCharts();
   renderTable();
+  renderCharts();
   if (pinnedSku) refreshDetailScore(pinnedSku);
 }
 
@@ -300,6 +298,25 @@ function updateQuadrantCardHighlights() {
     card.classList.toggle('is-dimmed', !!activeQ && q !== activeQ);
     card.setAttribute('aria-pressed', String(!!activeQ && q === activeQ));
   });
+}
+
+// ─── Charts ───────────────────────────────────────────────────────────────────
+
+/** Draw every Plotly chart. If Plotly did not load, say so once and leave the
+ *  table and controls working instead of throwing out of the caller.
+ */
+function renderCharts() {
+  try {
+    if (typeof Plotly === 'undefined') throw new Error('Plotly did not load');
+    renderBarChart();
+    renderDimensionCharts();
+  } catch (e) {
+    // Charts only: the data loaded and the table is drawn, so do not let this
+    // reach init()'s "could not load data" message or abort the caller.
+    const el = document.getElementById('load-error');
+    el.textContent = 'The charts could not load. The SKU table below still shows every score.';
+    el.hidden = false;
+  }
 }
 
 // ─── Bar chart ────────────────────────────────────────────────────────────────

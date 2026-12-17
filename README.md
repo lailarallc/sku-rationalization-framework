@@ -36,7 +36,11 @@ pip install -r requirements.txt
 # Run the test suite (104 tests, no database needed)
 python -m pytest tests/ -v
 
-# View the demo locally (uses the committed data snapshot)
+# View the demo locally (uses the committed data snapshot).
+# app/ is the publish root; stage the data and methodology into it, as deploy does.
+mkdir -p app/data app/docs
+cp data/cinderhaven_scored.json app/data/
+cp docs/scoring_methodology.md app/docs/
 python -m http.server 8080
 # Open: http://localhost:8080/app/
 ```
@@ -61,7 +65,7 @@ python run_scoring.py --weights vel=0.4,margin=0.4,cannibal=0.2
 - **Data source:** Cinderhaven Postgres on Fly.io (dbt-modeled intermediate views)
 - **Demo tool:** Static HTML + Plotly.js 2.27 + Lailara Design System v2 (no build step)
 - **Tests:** pytest — 104 tests, including a canonical-regression suite guarding the scored JSON artifact
-- **Deployment:** nginx (Docker) on Fly.io (`Dockerfile`, `fly.toml`)
+- **Deployment:** Cloudflare Pages, from `.github/workflows/deploy.yml` on push to main (publishes `app/` with the scored JSON and methodology staged in)
 
 ## Project structure
 
