@@ -190,3 +190,15 @@ Ready to run /clarify to scope the work.
 (Heavy tier — full 11-step workflow).
 
 ---
+
+## 2026-12-17 19:10
+
+**What changed:** `run_scoring.py` and `scripts/calibrate.py` now load secrets from this repo's gitignored `.env` (PR #9).
+
+**Why:** Secrets come from the repo's own `.env`, never from Windows variables (global CLAUDE.md, 2026-12-17). CI and live apps keep their own secrets.
+
+**State:** The cinderhaven-db superuser password was rotated today and this repo's `.env` holds the new one; one script was proven to connect from `.env` alone.
+
+**Next:** Nothing open from this change.
+
+---
