@@ -39,7 +39,7 @@ TOOL_VERSION = "1.0"
 
 QUADRANT_LABELS = {
     "double_down": "Double down", "maintain": "Maintain",
-    "fix_or_kill": "Fix or kill", "kill": "Kill",
+    "review": "Review", "kill": "Kill",
     "insufficient_data": "Insufficient data",
 }
 
@@ -57,13 +57,13 @@ def _spec() -> PreflightSpec:
             # classified "insufficient_data", never guessed.
             ColumnSpec(name="uspw", dtype="number", required=False, allow_blank=True,
                        description="units per store per week (velocity)"),
+            # A rate, not a percent: 0.45, not 45. The thresholds are rates, so a
+            # percent column would score every SKU 5; values above 1.0 get a warning.
             ColumnSpec(name="loaded_margin_pct", dtype="number", required=False, allow_blank=True,
-                       description="loaded contribution margin rate"),
-            ColumnSpec(name="annual_shelf_space_cost", dtype="number", required=False, allow_blank=True,
-                       not_negative=True, description="annual shelf-space cost"),
-            ColumnSpec(name="complexity_ratio", dtype="number", required=False, allow_blank=True,
-                       not_negative=True, description="production complexity ratio"),
+                       maximum=1.0,
+                       description="loaded contribution margin rate (0.45 = 45%)"),
             ColumnSpec(name="cannibalization_risk", dtype="number", required=False, allow_blank=True,
+                       minimum=0.0, maximum=1.0,
                        description="cannibalization risk (0..1); blank -> 0"),
         ],
     )
@@ -110,8 +110,6 @@ def run(config_path: str, input_path: str, out_dir: str, *, final: bool = False)
             product_line=str(col("product_line").iloc[i]).strip() if col("product_line") is not None else "",
             uspw=_fnum(col("uspw").iloc[i]) if col("uspw") is not None else None,
             loaded_margin_pct=_fnum(col("loaded_margin_pct").iloc[i]) if col("loaded_margin_pct") is not None else None,
-            annual_shelf_space_cost=_fnum(col("annual_shelf_space_cost").iloc[i]) if col("annual_shelf_space_cost") is not None else None,
-            complexity_ratio=_fnum(col("complexity_ratio").iloc[i]) if col("complexity_ratio") is not None else None,
             cannibalization_risk=_fnum(col("cannibalization_risk").iloc[i]) if col("cannibalization_risk") is not None else None,
             weights=weights,
         )
@@ -140,7 +138,7 @@ def run(config_path: str, input_path: str, out_dir: str, *, final: bool = False)
 def _summary_html(config, s, provenance: Provenance, *, draft: bool) -> str:
     esc = html.escape
     wl = s["window"].get("label") or ""
-    order = ["double_down", "maintain", "fix_or_kill", "kill", "insufficient_data"]
+    order = ["double_down", "maintain", "review", "kill", "insufficient_data"]
     q_rows = "".join(
         f"<tr><td>{esc(QUADRANT_LABELS.get(q, q))}</td><td class=num>{s['quadrant_counts'].get(q, 0)}</td></tr>"
         for q in order if s["quadrant_counts"].get(q, 0))
@@ -168,8 +166,8 @@ def _summary_html(config, s, provenance: Provenance, *, draft: bool) -> str:
 </header>
 <section class=ll-banner>
   <div class=ll-score>{s['sku_count']} SKUs scored</div>
-  <div>across five weighted dimensions (velocity, loaded margin, shelf cost,
-       complexity, cannibalization)</div>
+  <div>across three weighted dimensions (velocity, loaded margin, cannibalization).
+       Quadrants are relative to fixed thresholds; "Kill" means examine first</div>
 </section>
 <section class=ll-section>
   <h2 class=ll-h2>Quadrant distribution</h2>
@@ -179,7 +177,7 @@ def _summary_html(config, s, provenance: Provenance, *, draft: bool) -> str:
   <h2 class=ll-h2>By SKU</h2>
   <table class=ll-table><thead><tr><th>SKU</th><th>Product line</th><th>Quadrant</th>
   <th>Weighted score</th></tr></thead><tbody>{sku_rows}</tbody></table>
-  <p class=ll-note>Weighted score = mean of the five dimension scores (0–5) under the
+  <p class=ll-note>Weighted score = mean of the three dimension scores (1 to 5) under the
   configured weights. SKUs missing too many dimensions are classed "Insufficient data",
   never guessed.</p>
 </section>

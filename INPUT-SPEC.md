@@ -13,17 +13,15 @@ CSV or XLSX. Derived from the scoring engine (`src/scoring/engine.py::score_sku`
 
 ## Scoring dimensions (optional — blanks leave a dimension unscored)
 
-The five dimensions the engine scores 0–5 and weights into a quadrant. Any blank
+The three dimensions the engine scores 1 to 5 and weights into a quadrant. Any blank
 leaves that dimension unscored (`None`); a SKU missing too many dimensions is
 classified **`insufficient_data`**, never scored with invented numbers.
 
 | Canonical | Type | Meaning |
 |---|---|---|
 | `uspw` | number | Units per store per week (velocity). |
-| `loaded_margin_pct` | number | Loaded contribution-margin rate (may be negative). |
-| `annual_shelf_space_cost` | number ≥ 0 | Annual shelf-space cost. |
-| `complexity_ratio` | number ≥ 0 | Production complexity ratio. |
-| `cannibalization_risk` | number (0..1) | Cannibalization risk; blank → 0 (absence of signal ≠ missing data). |
+| `loaded_margin_pct` | number | Loaded contribution-margin rate as a fraction (0.45 = 45%; may be negative). Values above 1.0 get a preflight warning: a percent column would score every SKU top on margin. |
+| `cannibalization_risk` | number (0..1; outside the range gets a warning) | Cannibalization risk; leave blank for a SKU with fewer than 30 solo stores; blank → 0 (absence of signal ≠ missing data). |
 
 ## Weights (engagement.yml, optional)
 
@@ -31,11 +29,9 @@ classified **`insufficient_data`**, never scored with invented numbers.
 as_of_date: "2026-01-31"          # analysis anchor; NEVER today's date
 basis:
   window_label: "2023–2026"
-  weights:                         # optional; defaults to 0.2 each
-    velocity: 0.2
-    contribution_margin: 0.2
-    shelf_space_cost: 0.2
-    production_complexity: 0.2
+  weights:                         # optional; defaults to equal thirds; name exactly these three
+    velocity: 0.4
+    contribution_margin: 0.4
     cannibalization_risk: 0.2
 ```
 

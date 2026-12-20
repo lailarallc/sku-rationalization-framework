@@ -9,6 +9,56 @@ For things that didn't work, see FAILURES.md.
 
 ---
 
+## 2026-12-16 (/improve batch): improvement pass
+
+**Branch:** `claude/improve-2026-12-16`, worktree `C:\Users\mssha\projects\published\sku-rationalization-framework-improve-2026-12-16`. Local commits only; not pushed (push to main deploys).
+
+**Did:**
+- `.gitattributes` checks out `data/cinderhaven_scored.json` with LF; the golden sha test now passes on Windows (closes 2026-12-03 Next #3).
+- app.js draws the table and wires controls before the charts; `renderCharts()` shows a chart-only notice when Plotly is missing or throws (closes 2026-12-07 open item). Checked in a browser.
+- README quick start copies the data and methodology into `app/` (a fresh clone 404'd); deployment line says Cloudflare Pages.
+- client_mode preflight warns on `loaded_margin_pct` > 1.0 and `cannibalization_risk` outside 0..1; 3 new tests.
+- client-mode CI installs from `lailarallc/lailara-engagement`; the missing-token hint no longer says to set a repo-level secret.
+- Tests: 103 passed / 1 failed at baseline (golden hash, CRLF) → 107 passed.
+
+**Needs you:**
+1. `sku-rationalization-framework.fly.dev` is still up and serves the retired v1 snapshot (19 kill, "fix_or_kill"). Recommend: destroy the Fly app, then delete Dockerfile, fly.toml, nginx.conf in a follow-up commit.
+2. Client mode scores clients against Cinderhaven's thresholds (2026-09-23 audit critical). Recommend: calibrate from the client's own percentiles before any paid engagement; methodology ruling is yours.
+3. `reference/` canon copy still lacks the six retired phrases (2026-12-03 Next #2). Recommend: run `scripts/refresh_canonical.py` at the next canon refresh.
+4. Velocity and cannibalization thresholds in constants.py are the 2026-06-28 replica values; the next calibrate.py run will move labels. Recommend: leave until you decide to rescore.
+
+**Next:** Review and merge the branch (merge deploys to Cloudflare Pages). Watch the client-mode CI job on the PR: the URL change can only be verified there. Re-record the SKU video (still open from 2026-12-03).
+
+---
+
+## 2026-12-07 16:47 (wrap): Prompt B wording and display fixes
+
+**Started from:** Prompt B, job 5: Plotly loaded from cdn.plot.ly; when blocked, the charts and the table were empty.
+
+**Did:** PR #2 (`pb/narrow-375`), merged by the owner. Vendored `plotly-2.27.0.min.js` at `app/js/vendor/` (SHA-384 matches the existing SRI hash, MIT header intact) and added `app/js/vendor/** -text` to `.gitattributes` so autocrlf cannot break the hash. With every offsite request aborted, all 4 charts and the 50-row table render.
+
+**State:** Merged to main.
+
+**Next:** Open: the minified file references `plotly.min.js.LICENSE.txt`, not vendored; `init()` still draws charts before the table, so a Plotly failure still blanks the table. Remove worktree `sku-rationalization-framework-pb-375` and delete the merged branch.
+
+## 2026-12-03 (wrap): Score rebuilt and live; site and canon match it
+
+**Started from:** the five-measure score, which called 19 of 50 SKUs "kill".
+
+**Did:**
+- Rebuilt the score, renamed the one-flag label to Review, and set the 30-store minimum (`79836e6`, `4fb2030`, `16e4b5b`; DECISIONS 2026-12-02). Labels: 2 kill, 22 review, 18 maintain, 8 double down.
+- Brought the project brief up to date (`77bed7c`).
+- Updated the lailara-website pages and took the old video down (`abe364f`). Retired the old counts in the platform canon (`8c76aa3`). Updated the-ten-decisions' canon copy (`57a809f`).
+
+**State:** Live. All GitHub checks passed in the four repos. On this Windows machine the golden test fails because of line endings (FAILURES 2026-12-03). No database touched.
+
+**Next:**
+1. Re-record the SKU video.
+2. This repo's canon copy does not hold the six retired phrases yet. The drift check passes with them (tested); vendor them on the next canon refresh.
+3. Give `data/cinderhaven_scored.json` `eol=lf` in `.gitattributes`, so the golden test passes on Windows. Check the other hashed files at the same time.
+
+---
+
 ## 2026-06-29 — Live-site audit: 4 findings fixed
 
 **Started from:** User audited https://sku.lailarallc.com against the repo, filed 4 findings.
@@ -138,5 +188,29 @@ Ready to run /clarify to scope the work.
 
 **Next:** Run /clarify, then /office-hours, /plan-ceo-review, /plan-eng-review
 (Heavy tier — full 11-step workflow).
+
+---
+
+## 2026-12-17 19:10
+
+**What changed:** `run_scoring.py` and `scripts/calibrate.py` now load secrets from this repo's gitignored `.env` (PR #9).
+
+**Why:** Secrets come from the repo's own `.env`, never from Windows variables (global CLAUDE.md, 2026-12-17). CI and live apps keep their own secrets.
+
+**State:** The cinderhaven-db superuser password was rotated today and this repo's `.env` holds the new one; one script was proven to connect from `.env` alone.
+
+**Next:** Nothing open from this change.
+
+---
+
+## 2026-12-17 23:05
+
+**What changed:** prod_guard re-vendored to the current fleet-ops master (sha256 d0e34af6431a), PR #11.
+
+**Why:** The old copy misread some connection forms, so a target pointing at a production tunnel could pass.
+
+**State:** The copy matches the master byte for byte; CI on main is green. No other file changed.
+
+**Next:** Nothing open from this change.
 
 ---

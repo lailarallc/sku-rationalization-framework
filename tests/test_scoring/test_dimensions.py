@@ -1,18 +1,14 @@
-"""Tests for the five pure dimension scoring functions."""
+"""Tests for the three pure dimension scoring functions."""
 
 import pytest
 from src.scoring.dimensions import (
     score_velocity,
     score_contribution_margin,
-    score_shelf_space_cost,
-    score_production_complexity,
     score_cannibalization_risk,
 )
 from src.scoring.constants import (
     VELOCITY_P10, VELOCITY_P25, VELOCITY_P50, VELOCITY_P75, VELOCITY_P90,
     MARGIN_P10, MARGIN_P25, MARGIN_P50, MARGIN_P75, MARGIN_P90,
-    SHELF_P10, SHELF_P25, SHELF_P50, SHELF_P75, SHELF_P90,
-    COMPLEX_P10, COMPLEX_P25, COMPLEX_P50, COMPLEX_P75, COMPLEX_P90,
     CANNIBAL_P50, CANNIBAL_HIGH, CANNIBAL_VERY_HIGH,
 )
 
@@ -79,57 +75,6 @@ class TestScoreContributionMargin:
         assert not outside, f"margin thresholds outside -0.50..0.90: {outside}"
 
 
-# --- score_shelf_space_cost ---
-
-class TestScoreShelfSpaceCost:
-    def test_at_p25_scores_5(self):
-        assert score_shelf_space_cost(SHELF_P25) == 5
-
-    def test_below_p25_scores_5(self):
-        assert score_shelf_space_cost(SHELF_P25 - 1) == 5
-
-    def test_at_p50_scores_4(self):
-        assert score_shelf_space_cost(SHELF_P50) == 4
-
-    def test_at_p75_scores_3(self):
-        assert score_shelf_space_cost(SHELF_P75) == 3
-
-    def test_at_p90_scores_2(self):
-        assert score_shelf_space_cost(SHELF_P90) == 2
-
-    def test_above_p90_scores_1(self):
-        assert score_shelf_space_cost(SHELF_P90 + 1) == 1
-
-    def test_lower_cost_better(self):
-        assert score_shelf_space_cost(SHELF_P10) == 5
-        assert score_shelf_space_cost(SHELF_P90 + 100) == 1
-
-
-# --- score_production_complexity ---
-
-class TestScoreProductionComplexity:
-    def test_at_p25_scores_5(self):
-        assert score_production_complexity(COMPLEX_P25) == 5
-
-    def test_below_p25_scores_5(self):
-        assert score_production_complexity(COMPLEX_P25 - 0.001) == 5
-
-    def test_at_p50_scores_4(self):
-        assert score_production_complexity(COMPLEX_P50) == 4
-
-    def test_at_p75_scores_3(self):
-        assert score_production_complexity(COMPLEX_P75) == 3
-
-    def test_at_p90_scores_2(self):
-        assert score_production_complexity(COMPLEX_P90) == 2
-
-    def test_above_p90_scores_1(self):
-        assert score_production_complexity(COMPLEX_P90 + 0.01) == 1
-
-    def test_very_low_ratio_scores_5(self):
-        assert score_production_complexity(0.10) == 5
-
-
 # --- score_cannibalization_risk ---
 
 class TestScoreCannibalizationRisk:
@@ -155,3 +100,23 @@ class TestScoreCannibalizationRisk:
 
     def test_return_type_is_int(self):
         assert isinstance(score_cannibalization_risk(0.0), int)
+
+
+class TestMeasuredCannibalization:
+    def test_minimum_boundary(self):
+        from src.scoring.dimensions import MIN_SOLO_STORES, measured_cannibalization
+        assert measured_cannibalization(0.25, MIN_SOLO_STORES) == 0.25
+        assert measured_cannibalization(0.25, MIN_SOLO_STORES - 1) is None
+        assert measured_cannibalization(0.25, None) is None
+        assert measured_cannibalization(None, 100) is None
+
+
+def test_calibrate_keeps_cutoffs_when_too_few_skus_are_measured():
+    from scripts.calibrate import keep_cannibal_cutoffs_if_too_few
+    few = {"cannibal_n": 1.0, "cannibal_p75": 0.0, "cannibal_p90": 0.0}
+    keep_cannibal_cutoffs_if_too_few(few)
+    assert (few["cannibal_p75"], few["cannibal_p90"]) == (CANNIBAL_HIGH, CANNIBAL_VERY_HIGH)
+    assert "cannibal_n" not in few
+    enough = {"cannibal_n": 10.0, "cannibal_p75": 0.3, "cannibal_p90": 0.4}
+    keep_cannibal_cutoffs_if_too_few(enough)
+    assert enough == {"cannibal_p75": 0.3, "cannibal_p90": 0.4}

@@ -121,6 +121,38 @@ Each entry:
 
 ---
 
+### 2026-12-02 — Score three measures plus a fast-seller guard; shelf cost is information only
+- **Decision (owner):** Score velocity, loaded margin and cannibalization. Show shelf cost without scoring it. Drop production complexity. A SKU at or above median velocity is never "kill".
+- **Why:** Total shelf cost follows store count and flagged SKUs for being widely sold (11 of 19 kills). Per dollar of sales its rank correlation with velocity is -0.98, so that fix would flag slow sellers twice. Complexity had a -0.96 correlation with margin. The platform has no independent complexity field.
+- **Disclosed, not tuned:** The guard was added after CHP-PS-002 and CHP-PS-009 came out "kill". The page says so. Quartile cut-offs were not changed.
+- **Promotion:** the view's "annual_promo_cost" is the three-year window total; src/scoring/shelf.py divides by 3. Store counts and promotion totals in the snapshot come from an offline replay of the platform's fixed-seed generator (platform 703f54e); they reproduce the old shelf cost of all 50 SKUs to the cent. No database was read.
+- **Correction:** 36 SKUs are measurable for cannibalization and 14 are not. Earlier docs said 36 were zeroed as unmeasurable.
+- **Scope:** src/scoring, run_scoring.py, calibrate.py, sql, app, docs, client_mode.py
+- **Do not:** Score any measure without checking its correlation with the others first. Do not call the $400 store charge a cost; it is an assumption.
+
+---
+
+### 2026-12-02 — The one-flag label is "Review", not "Fix or Kill"
+- **Decision (owner):** Rename label and key (`fix_or_kill` to `review`) in the scored JSON, page, methodology, SQL and tests.
+- **Why:** Six of the ten fastest sellers carry one flag. "Or kill" is not credible on them.
+- **Scope:** Older history entries, plans and briefs keep the old name. The Singapore-55 color decision now applies to Review.
+- **Do not:** Deploy without the platform's canon producer, which still reads `meta.quadrant_counts.fix_or_kill`.
+
+### 2026-12-02 — Cannibalization counts only with 30 or more solo stores
+- **Decision (owner, signed):** Minimum 3 becomes 30. Labels go from 4/24/16/6 to 2 kill, 22 review, 18 maintain, 8 double down. Keep the measure for real data.
+- **Why:** The 9 flags rested on 5 to 28 stores, none stood out from noise, and the platform's scan generator (703f54e) has no cannibalization effect. The raw drops are store-mix differences.
+- **Disclosed, not tuned:** 30 was chosen after seeing the labels. Page and methodology say so. Only CHP-SC-001 (51 stores) is measured, so the score is velocity and margin in practice.
+- **Engineering call, for review:** calibrate.py replaces the cannibalization cut-offs only when 10 or more SKUs are measured; one SKU has no percentiles. Solo-store counts in the snapshot come from the offline generator replay, which reproduces all 50 velocities and 36 risk figures.
+- **Scope:** src/scoring, run_scoring.py, calibrate.py, sql, app, docs, data, tests. Platform canon changes with the deploy.
+- **Supersedes:** the "fewer than 3 solo stores" line of the 2026-05 missing-data decision.
+
+### 2026-12-16 — /improve batch calls (engineering, for owner review)
+- **Decision:** Mark the scored snapshot `text eol=lf` rather than `-text`. **Why:** the file is text and run_scoring.py writes LF; eol=lf keeps diffs readable and fixes the Windows hash.
+- **Decision:** Client-mode range problems warn, not block (`loaded_margin_pct` max 1.0; `cannibalization_risk` 0..1). No minimum on margin. **Why:** INPUT-SPEC allows negative margins; a block on a heuristic could stop a real engagement. A percent column is caught only if a value exceeds 1.0.
+- **Decision:** Point client-mode CI at `lailarallc/lailara-engagement`. **Why:** the old owner URL works only through GitHub's transfer redirect; fleet secrets are org-level. Not verifiable locally; the PR's client-mode job is the check.
+- **Safe defaults taken for the owner (not changed):** the stale Fly app and its config files stay; client-mode calibration stays Cinderhaven's; vendored canon files untouched; thresholds not recalibrated. Each is under Needs you in HANDOFF 2026-12-16.
+- **Scope:** .gitattributes, client_mode.py, INPUT-SPEC.md, .github/workflows/client-mode.yml
+
 ## Reversed / Superseded
 
 [Nothing yet]

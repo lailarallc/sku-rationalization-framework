@@ -1,1 +1,7 @@
 * text=auto
+# Vendored libraries are byte-exact copies checked by the SRI hash in app/index.html;
+# no line-ending conversion.
+app/js/vendor/** -text
+# The scored snapshot is byte-locked by tests/test_demo_golden.py (sha256).
+# Check it out with LF on every OS so the hash matches on Windows too.
+data/cinderhaven_scored.json text eol=lf

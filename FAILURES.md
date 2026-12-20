@@ -177,3 +177,33 @@ produce a durable rule.
 **Status:** Resolved (no fix needed)
 
 **Tags:** agent-output, false-positive, verification, path-resolution
+
+---
+
+### 2026-12-03 — Pushed while a local test was failing
+
+**Attempted:** Ran the tests and the push in one command, with the test output piped.
+
+**Why it didn't work:** The pipe hid the exit code, so one failure (103 passed, 1 failed) did not stop the push. The failing test was the golden hash. Windows had checked out `cinderhaven_scored.json` with CRLF line endings; the committed file has LF and matches the golden value.
+
+**What we tried instead:** Hashed the committed file (it matched) and read the GitHub result (golden passed).
+
+**Status:** The push was harmless. Open: `.gitattributes` has no `eol=lf` for hashed files.
+
+**Rule:** Run tests unpiped and push in a separate step, after reading the result. This covers every gate before a push: tests, drift check, label check, build.
+
+**Tags:** tests, push, piped-exit-code, crlf, golden, windows
+
+---
+
+### 2026-12-07 — Windows autocrlf breaks hash checks on vendored and data files
+
+**Attempted:** Vendor plotly-2.27.0.min.js with its existing SRI hash, and run the local test suite.
+
+**Why it didn't work:** With `core.autocrlf=true` a checkout rewrites line endings, which changes the bytes: the SRI hash would fail in the browser, and `test_scored_json_sha256` fails locally on the CRLF copy of data/cinderhaven_scored.json.
+
+**What we tried instead:** Marked `app/js/vendor/** -text` in .gitattributes; the sha test passes in CI on LF bytes.
+
+**Status:** Resolved for the vendor file; local sha test still fails on Windows checkouts. Resolved 2026-12-16: `data/cinderhaven_scored.json text eol=lf` (b5b71be). An existing CRLF checkout needs the file re-checked-out once.
+
+**Tags:** crlf, autocrlf, sri, sha256, windows, vendoring

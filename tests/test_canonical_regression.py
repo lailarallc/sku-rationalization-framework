@@ -7,7 +7,7 @@ Canonical contract:
     - Retailers: Walmart, Costco, Whole Foods, Sprouts, Kroger, Regional Group
 
 This repo's scope:
-    - 50 SKUs scored into 4 quadrants (kill, fix_or_kill, maintain, double_down).
+    - 50 SKUs scored into 4 quadrants (kill, review, maintain, double_down).
     - 5 product lines.
     - Retailer dimension not directly in scored output (SKU-level scoring).
 """
@@ -76,19 +76,19 @@ class TestCinderhavenCanonicalRegression:
 
     def test_quadrant_count_kill(self, scored):
         count = sum(1 for s in scored["skus"] if s["quadrant"] == "kill")
-        assert count == 19, f"Expected 19 kill, got {count}"
+        assert count == 2, f"Expected 2 kill, got {count}"
 
-    def test_quadrant_count_fix_or_kill(self, scored):
-        count = sum(1 for s in scored["skus"] if s["quadrant"] == "fix_or_kill")
-        assert count == 13, f"Expected 13 fix_or_kill, got {count}"
+    def test_quadrant_count_review(self, scored):
+        count = sum(1 for s in scored["skus"] if s["quadrant"] == "review")
+        assert count == 22, f"Expected 22 review, got {count}"
 
     def test_quadrant_count_maintain(self, scored):
         count = sum(1 for s in scored["skus"] if s["quadrant"] == "maintain")
-        assert count == 15, f"Expected 15 maintain, got {count}"
+        assert count == 18, f"Expected 18 maintain, got {count}"
 
     def test_quadrant_count_double_down(self, scored):
         count = sum(1 for s in scored["skus"] if s["quadrant"] == "double_down")
-        assert count == 3, f"Expected 3 double_down, got {count}"
+        assert count == 8, f"Expected 8 double_down, got {count}"
 
     def test_quadrant_meta_matches_actual(self, scored):
         """meta.quadrant_counts should match actual data."""
@@ -120,9 +120,8 @@ class TestCinderhavenCanonicalRegression:
             missing = required - s.keys()
             assert not missing, f"SKU {s.get('sku','?')} missing: {missing}"
 
-    def test_every_sku_has_five_score_dimensions(self, scored):
-        expected_dims = {"velocity", "contribution_margin", "shelf_space_cost",
-                         "production_complexity", "cannibalization_risk"}
+    def test_every_sku_has_three_score_dimensions(self, scored):
+        expected_dims = {"velocity", "contribution_margin", "cannibalization_risk"}
         for s in scored["skus"]:
             assert set(s["scores"].keys()) == expected_dims, (
                 f"SKU {s['sku']} score dimensions: {set(s['scores'].keys())}"
@@ -134,3 +133,39 @@ class TestCinderhavenCanonicalRegression:
                 assert 1 <= val <= 5, (
                     f"SKU {s['sku']} {dim}={val} out of 1-5 range"
                 )
+
+    def test_every_sku_rescores_from_its_raw_values(self, scored):
+        from src.scoring.engine import score_sku
+        for s in scored["skus"]:
+            again = score_sku(s["sku"], s["product_line"], **s["raw"])
+            assert (again["scores"], again["quadrant"]) == (s["scores"], s["quadrant"]), s["sku"]
+
+    def test_cannibalization_counts_only_with_enough_solo_stores(self, scored):
+        from src.scoring.dimensions import MIN_SOLO_STORES
+        assert MIN_SOLO_STORES == 30
+        measured = [s["sku"] for s in scored["skus"] if s["solo_stores"] >= MIN_SOLO_STORES]
+        assert measured == ["CHP-SC-001"]
+        assert all(s["scores"]["cannibalization_risk"] == 5 for s in scored["skus"])
+        assert scored["meta"]["cannibalization"] == {"min_solo_stores": 30, "measurable": 1, "flagged": 0}
+
+    def test_kills_are_the_two_signed_skus(self, scored):
+        assert sorted(s["sku"] for s in scored["skus"] if s["quadrant"] == "kill") == ["CHP-SC-006", "CHP-SC-008"]
+
+    def test_no_sku_at_or_above_median_velocity_is_kill(self, scored):
+        fast = sorted(scored["skus"], key=lambda s: -s["raw"]["uspw"])[:25]
+        assert [s["sku"] for s in fast if s["quadrant"] == "kill"] == []
+
+    def test_page_text_has_no_dashes_and_the_required_notices(self):
+        files = ["app/index.html", "app/js/app.js", "docs/scoring_methodology.md"]
+        # app.js section rules are box-drawing characters, not dashes
+        for f in files:
+            text = (ROOT / f).read_text(encoding="utf-8")
+            for bad in ("\u2014", "\u2013", "&mdash;", "&ndash;"):
+                assert bad not in text, f"{f} contains {bad!r}"
+        page = " ".join((ROOT / "app/index.html").read_text(encoding="utf-8").split())
+        for notice in ("Synthetic data.", "relative to this portfolio", "examine first",
+                       "About a quarter of SKUs", "median velocity", "$400 is an assumption",
+                       "In this dataset the cannibalization measure flags no SKU",
+                       "no cannibalization effect built in", "stays in the tool for real data",
+                       "chosen after seeing the labels"):
+            assert notice in page, notice

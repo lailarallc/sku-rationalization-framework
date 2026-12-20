@@ -5,44 +5,36 @@
 const DIMS = [
   'velocity',
   'contribution_margin',
-  'shelf_space_cost',
-  'production_complexity',
   'cannibalization_risk',
 ];
 const DIM_LABELS = {
   velocity:             'Velocity',
   contribution_margin:  'Contribution Margin',
-  shelf_space_cost:     'Shelf Space Cost',
-  production_complexity:'Production Complexity',
   cannibalization_risk: 'Cannibalization Risk',
 };
 const DIM_RAW_UNITS = {
   uspw:                    'units/store/wk',
   loaded_margin_pct:       'loaded margin',
-  annual_shelf_space_cost: 'USD/yr',
-  complexity_ratio:        'landed/MSRP',
   cannibalization_risk:    'velocity Δ',
 };
 const DIM_RAW_KEYS = {
   velocity:             'uspw',
   contribution_margin:  'loaded_margin_pct',
-  shelf_space_cost:     'annual_shelf_space_cost',
-  production_complexity:'complexity_ratio',
   cannibalization_risk: 'cannibalization_risk',
 };
 const Q_COLORS = {
   double_down: '#158f75',
   maintain:    '#1f2e7a',
-  fix_or_kill: '#ee8a2a',
-  kill:        '#b82d4a', // Tokyo berry — red is never a FILL; #cc100a stays ink-only
+  review: '#ee8a2a',
+  kill:        '#b82d4a', // Tokyo berry: red is never a FILL; #cc100a stays ink-only
 };
 const Q_LABELS = {
   double_down: 'Double Down',
   maintain:    'Maintain',
-  fix_or_kill: 'Fix or Kill',
+  review: 'Review',
   kill:        'Kill',
 };
-const Q_ORDER = ['kill', 'fix_or_kill', 'maintain', 'double_down'];
+const Q_ORDER = ['kill', 'review', 'maintain', 'double_down'];
 
 // ─── Utilities ────────────────────────────────────────────────────────────────
 
@@ -57,10 +49,18 @@ function esc(s) {
     .replace(/"/g, '&quot;');
 }
 
+/** Column names for a table body's cells, read from the table's own header row.
+ *  They go in data-label, which the phone layout prints beside each value.
+ */
+function columnLabels(tbodyId) {
+  return [...document.getElementById(tbodyId).closest('table').querySelectorAll('thead th')]
+    .map(th => esc(th.textContent.trim()));
+}
+
 // ─── State ────────────────────────────────────────────────────────────────────
 
 let allSkus = [];
-let weights = Object.fromEntries(DIMS.map(d => [d, 0.2]));
+let weights = Object.fromEntries(DIMS.map(d => [d, 1 / DIMS.length]));
 let pinnedSku = null;
 let sliderDebounceTimer = null;
 
@@ -71,12 +71,12 @@ function computeScore(sku) {
 }
 
 function getQuadrant(sku) {
-  // Action bucket is determined by RED-FLAG COUNT (dimensions scoring <= 2),
-  // computed once by the scoring engine and stored per-SKU in the JSON — see
-  // src/scoring/quadrants.py assign_quadrant. It is weight-independent by
+  // Action bucket is determined by RED-FLAG COUNT (dimensions scoring <= 2) plus the fast-seller guard,
+  // computed once by the scoring engine and stored per-SKU in the JSON (see
+  // src/scoring/quadrants.py assign_quadrant). It is weight-independent by
   // design: moving the dimension-weight sliders changes the composite score
-  // and the ranking, but never the keep/cut bucket. That is what makes the
-  // "can't be gamed" promise true — a fatal weakness on a single dimension
+  // and the ranking, but never the keep/cut bucket. That keeps the
+  // "can't be gamed" promise true: a fatal weakness on a single dimension
   // cannot be averaged away by re-weighting.
   return sku.quadrant;
 }
@@ -100,12 +100,34 @@ function skuByCode(code) {
 function renderHeroFinding() {
   const el = document.getElementById('hero-finding');
   if (!el || !allSkus.length) return;
-  const flagged = allSkus.filter(s => s.quadrant === 'kill' || s.quadrant === 'fix_or_kill');
-  const shelfCost = flagged.reduce((t, s) => t + ((s.raw && s.raw.annual_shelf_space_cost) || 0), 0);
-  if (!flagged.length || !shelfCost) return;
+  const n = q => allSkus.filter(s => s.quadrant === q).length;
   el.textContent =
-    `${flagged.length} of ${allSkus.length} SKUs score kill or fix-or-kill — together ` +
-    `carrying $${(shelfCost / 1e6).toFixed(1)}M a year in shelf-space cost.`;
+    `${n('kill')} of ${allSkus.length} SKUs are labeled kill (examine first) and ${n('review')} ` +
+    `are labeled review, relative to the rest of this portfolio.`;
+}
+
+let cannibalMin = 30;
+
+function usd(v) {
+  return v == null ? 'n/a' : `$${v.toLocaleString('en-US', { maximumFractionDigits: 0 })}`;
+}
+
+function renderShelfInfo(meta) {
+  const withShelf = allSkus.filter(s => s.shelf);
+  const total = withShelf.reduce((t, s) => t + s.shelf.annual_shelf_cost, 0);
+  const promo = withShelf.reduce((t, s) => t + s.shelf.annual_promo_cost, 0);
+  document.getElementById('shelf-store-share').textContent = `${Math.round((1 - promo / total) * 100)}%`;
+  // Both cells keep a label on phones: a bare dollar figure does not name its row.
+  const shelfLabels = columnLabels('shelf-tbody');
+  document.getElementById('shelf-tbody').innerHTML = Object.entries(meta.shelf_skus_losing_money)
+    .sort((a, b) => b[0] - a[0])
+    .map(([rate, n]) => `<tr role="row"><td role="cell" data-label="${shelfLabels[0]}">$${esc(rate)}</td><td role="cell" data-label="${shelfLabels[1]}">${n === 0 ? 'None' : `${n} of ${allSkus.length}`}</td></tr>`)
+    .join('');
+  const kills = allSkus.filter(s => s.quadrant === 'kill');
+  const short = kills.filter(s =>
+    s.raw.loaded_margin_pct * s.shelf.wholesale_price * s.raw.uspw * 52 < meta.shelf_store_rate);
+  document.getElementById('shelf-kill-note').textContent =
+    `At $${meta.shelf_store_rate}, ${short.length} of the ${kills.length} SKUs labeled kill are in this group.`;
 }
 
 async function init() {
@@ -116,18 +138,22 @@ async function init() {
     allSkus = json.skus;
 
     renderHeroFinding();
+    renderShelfInfo(json.meta);
+    document.getElementById('cannibal-measurable').textContent = json.meta.cannibalization.measurable;
+    document.getElementById('cannibal-min').textContent = cannibalMin = json.meta.cannibalization.min_solo_stores;
     populateLineFilter();
     initSliders();
     renderSummaryCards();
-    renderBarChart();
-    renderDimensionCharts();
+    // Table and controls first: they do not need Plotly, so a chart failure
+    // cannot leave the page without its SKU table.
     renderTable();
     wireEvents();
     syncBucketButtons('');
+    renderCharts();
 
   } catch (e) {
     const el = document.getElementById('load-error');
-    el.textContent = `Could not load data: ${e.message}. Serve this page over HTTP — run: python -m http.server 8000 (from repo root), then open http://localhost:8000/app/`;
+    el.textContent = `Could not load data: ${e.message}. Copy data/cinderhaven_scored.json into app/data/, run python -m http.server 8000 from the repo root, then open http://localhost:8000/app/`;
     el.hidden = false;
   }
 }
@@ -157,7 +183,7 @@ function wireEvents() {
     });
   });
 
-  // Quadrant summary cards — click to set q-filter
+  // Quadrant summary cards: click to set q-filter
   document.querySelectorAll('.quadrant-card[data-q]').forEach(card => {
     const q = card.dataset.q;
     card.addEventListener('click', () => {
@@ -186,9 +212,8 @@ function wireEvents() {
 
 function onFiltersChange() {
   const activeQ = document.getElementById('q-filter').value;
-  renderBarChart();
-  renderDimensionCharts();
   renderTable();
+  renderCharts();
   updateQuadrantCardHighlights();
   syncBucketButtons(activeQ);
 }
@@ -223,7 +248,7 @@ function onSliderChange(changedDim) {
   const raw = Object.fromEntries(DIMS.map(d => [d, parseInt(document.getElementById(`sl-${d}`).value) || 0]));
   const total = DIMS.reduce((s, d) => s + raw[d], 0);
   if (total === 0) {
-    DIMS.forEach(d => { weights[d] = 0.2; });
+    DIMS.forEach(d => { weights[d] = 1 / DIMS.length; });
   } else {
     DIMS.forEach(d => { weights[d] = raw[d] / total; });
   }
@@ -236,9 +261,8 @@ function onSliderChange(changedDim) {
   clearTimeout(sliderDebounceTimer);
   sliderDebounceTimer = setTimeout(() => {
     renderSummaryCards();
-    renderBarChart();
-    renderDimensionCharts();
     renderTable();
+    renderCharts();
     if (pinnedSku) refreshDetailScore(pinnedSku);
   }, 80);
 }
@@ -247,20 +271,19 @@ function resetWeights() {
   const eq = 1 / DIMS.length;
   DIMS.forEach(d => { weights[d] = eq; });
   DIMS.forEach(d => {
-    document.getElementById(`sl-${d}`).value = 20;
-    document.getElementById(`sv-${d}`).textContent = '20%';
+    document.getElementById(`sl-${d}`).value = Math.round(eq * 100);
+    document.getElementById(`sv-${d}`).textContent = `${Math.round(eq * 100)}%`;
   });
   renderSummaryCards();
-  renderBarChart();
-  renderDimensionCharts();
   renderTable();
+  renderCharts();
   if (pinnedSku) refreshDetailScore(pinnedSku);
 }
 
 // ─── Summary cards ────────────────────────────────────────────────────────────
 
 function renderSummaryCards() {
-  const counts = { double_down: 0, maintain: 0, fix_or_kill: 0, kill: 0 };
+  const counts = { double_down: 0, maintain: 0, review: 0, kill: 0 };
   allSkus.forEach(s => { counts[getQuadrant(s)]++; });
   Object.keys(counts).forEach(q => {
     document.getElementById(`count-${q}`).textContent = counts[q];
@@ -275,6 +298,25 @@ function updateQuadrantCardHighlights() {
     card.classList.toggle('is-dimmed', !!activeQ && q !== activeQ);
     card.setAttribute('aria-pressed', String(!!activeQ && q === activeQ));
   });
+}
+
+// ─── Charts ───────────────────────────────────────────────────────────────────
+
+/** Draw every Plotly chart. If Plotly did not load, say so once and leave the
+ *  table and controls working instead of throwing out of the caller.
+ */
+function renderCharts() {
+  try {
+    if (typeof Plotly === 'undefined') throw new Error('Plotly did not load');
+    renderBarChart();
+    renderDimensionCharts();
+  } catch (e) {
+    // Charts only: the data loaded and the table is drawn, so do not let this
+    // reach init()'s "could not load data" message or abort the caller.
+    const el = document.getElementById('load-error');
+    el.textContent = 'The charts could not load. The SKU table below still shows every score.';
+    el.hidden = false;
+  }
 }
 
 // ─── Bar chart ────────────────────────────────────────────────────────────────
@@ -312,7 +354,7 @@ function renderBarChart() {
     textposition: 'outside',
     textfont: { family: "'Source Sans 3', sans-serif", size: 9, color: '#595959' },
     cliponaxis: false,
-    hovertemplate: '<b>%{y}</b><br>%{customdata[1]}<br>Score: %{customdata[2]} — %{customdata[0]}<extra></extra>',
+    hovertemplate: '<b>%{y}</b><br>%{customdata[1]}<br>Score: %{customdata[2]}, %{customdata[0]}<extra></extra>',
     showlegend: false,
   };
 
@@ -340,7 +382,7 @@ function renderBarChart() {
       gridwidth: 1,
       zeroline: false,
       title: {
-        text: 'Weighted Composite Score (1–5)',
+        text: 'Weighted Composite Score (1 to 5)',
         font: { family: "'Source Sans 3', sans-serif", size: 12, color: '#595959' },
         standoff: 10,
       },
@@ -415,7 +457,7 @@ function renderOneDimChart(dim) {
     y, x,
     marker: { color: colors },
     customdata: custom,
-    hovertemplate: '<b>%{y}</b><br>%{customdata[1]}<br>Score: %{x} — %{customdata[0]}<extra></extra>',
+    hovertemplate: '<b>%{y}</b><br>%{customdata[1]}<br>Score: %{x}, %{customdata[0]}<extra></extra>',
     showlegend: false,
   };
 
@@ -476,18 +518,21 @@ function renderTable() {
 
   if (sorted.length === 0) {
     const tr = document.createElement('tr');
-    tr.innerHTML = `<td colspan="9" style="text-align:center;color:var(--text-secondary);padding:24px;">No SKUs match this filter.</td>`;
+    tr.setAttribute('role', 'row');
+    tr.innerHTML = `<td role="cell" colspan="8" style="text-align:center;color:var(--text-secondary);padding:24px;">No SKUs match this filter.</td>`;
     tbody.appendChild(tr);
     return;
   }
 
+  const labels = columnLabels('sku-tbody');
   sorted.forEach(sku => {
     const tr = document.createElement('tr');
+    tr.setAttribute('role', 'row');
     tr.dataset.sku = sku.sku;
 
-    const dimCells = DIMS.map(d => {
+    const dimCells = DIMS.map((d, i) => {
       const s = sku.scores[d];
-      return `<td class="dim-col" style="color:${dimScoreColor(s)};font-weight:600;">${s}</td>`;
+      return `<td role="cell" data-label="${labels[2 + i]}" class="dim-col" style="color:${dimScoreColor(s)};font-weight:600;">${s}</td>`;
     }).join('');
 
     const score = computeScore(sku).toFixed(2);
@@ -495,11 +540,12 @@ function renderTable() {
     const qClass = q.replace('_', '-');
 
     tr.innerHTML = `
-      <td class="sku-code">${esc(sku.sku)}</td>
-      <td class="product-line">${esc(sku.product_line)}</td>
+      <td role="cell" class="sku-code">${esc(sku.sku)}</td>
+      <td role="cell" data-label="${labels[1]}" class="product-line">${esc(sku.product_line)}</td>
       ${dimCells}
-      <td class="score-cell" style="color:${compositeScoreColor(parseFloat(score))}">${score}</td>
-      <td><span class="badge badge--${esc(qClass)}">${Q_LABELS[q]}</span></td>
+      <td role="cell" data-label="${labels[2 + DIMS.length]}" class="score-cell" style="color:${compositeScoreColor(parseFloat(score))}">${score}</td>
+      <td role="cell" data-label="${labels[3 + DIMS.length]}" class="dim-col">${usd(sku.shelf && sku.shelf.annual_shelf_cost)}</td>
+      <td role="cell" data-label="${labels[4 + DIMS.length]}"><span class="badge badge--${esc(qClass)}">${Q_LABELS[q]}</span></td>
     `;
     tr.addEventListener('click', () => showDetailCard(sku.sku));
     tbody.appendChild(tr);
@@ -543,6 +589,9 @@ function showDetailCard(skuCode) {
     const rawVal = sku.raw[rawKey];
     const units  = DIM_RAW_UNITS[rawKey];
     const pct    = (score / 5) * 100;
+    const rawTip = dim === 'cannibalization_risk' && sku.solo_stores < cannibalMin
+      ? `Not measured: ${sku.solo_stores} solo stores, ${cannibalMin} needed. Scores 5 by default`
+      : `${formatRaw(rawVal, rawKey)} ${units}`;
 
     let fillClass = 'dim-row__bar-fill--high';
     if (score <= 2) fillClass = 'dim-row__bar-fill--low';
@@ -555,10 +604,18 @@ function showDetailCard(skuCode) {
       <div class="dim-row__bar-track">
         <div class="dim-row__bar-fill ${fillClass}" style="width:${pct}%"></div>
       </div>
-      <span class="dim-row__score" title="${formatRaw(rawVal, rawKey)} ${units}">${score}/5</span>
+      <span class="dim-row__score" title="${esc(rawTip)}">${score}/5</span>
     `;
     dimsEl.appendChild(row);
   });
+
+  if (sku.shelf) {
+    const row = document.createElement('div');
+    row.className = 'detail-card__note';
+    row.textContent = `Shelf cost, not scored: ${usd(sku.shelf.annual_shelf_cost)} a year ` +
+      `(${sku.shelf.active_stores} stores at an assumed $400, plus ${usd(sku.shelf.annual_promo_cost)} promotion).`;
+    dimsEl.appendChild(row);
+  }
 
   document.getElementById('detail-card').hidden = false;
 }
@@ -583,8 +640,7 @@ function hideDetailCard() {
 }
 
 function formatRaw(val, key) {
-  if (val == null) return '—';
-  if (key === 'annual_shelf_space_cost') return `$${val.toLocaleString('en-US', {maximumFractionDigits: 0})}`;
+  if (val == null) return 'n/a';
   if (key === 'loaded_margin_pct') return `${(val * 100).toFixed(0)}%`;
   if (key === 'uspw') return val.toFixed(2);
   return val.toFixed(4);

@@ -97,20 +97,14 @@ Cinderhaven has 50 SKUs across five product lines (Artisan Sauces, Pantry Staple
 
 | Recommendation | SKU Count | % of Portfolio |
 |---------------|:---------:|:--------------:|
-| Double down | 3 | 6% |
-| Maintain | 15 | 30% |
-| Fix or kill | 13 | 26% |
-| Kill | 19 | 38% |
+| Double down | 8 | 16% |
+| Maintain | 18 | 36% |
+| Review | 22 | 44% |
+| Kill | 2 | 4% |
 
-(Counts from the shipped scoring run, `data/cinderhaven_scored.json`.)
+(Counts from `data/cinderhaven_scored.json`, rebuilt 2026-12-02. The rebuild scores velocity and loaded margin, shows shelf-space cost without scoring it, drops production complexity, and renames "fix or kill" to "review". The rest of this brief is the original plan. See `docs/scoring_methodology.md` for the current method.)
 
-19 of 50 SKUs scored as Kill — a 38% rate that reflects how far the assortment outran the infrastructure. Together the 32 flagged SKUs (kill + fix-or-kill) carry ~$2.9M a year in shelf-space cost.
-
-The "fix or kill" 13 are even more interesting. Each one has a specific issue:
-- 5 SKUs held back by slow sales (fix: widen distribution, or delist at the weakest retailer)
-- 3 SKUs cannibalizing a sibling (fix: differentiate positioning or consolidate into the stronger SKU)
-- 2 SKUs carrying heavy shelf-space cost (fix: renegotiate placement or cut facings)
-- 2 SKUs with thin margins next to the portfolio, and 1 with outsized production complexity (fix: reprice or reformulate; consolidate production runs)
+Two SKUs are flagged on both velocity and margin: CHP-SC-006 and CHP-SC-008. "Kill" means "examine first", not "loses money". Of the 22 review SKUs, 11 have thin margins and 11 sell slowly. The cut-offs are quartiles of this portfolio, so about a quarter of SKUs are flagged on each measure.
 
 **Part 3 — The evidence: the technical artifacts**
 

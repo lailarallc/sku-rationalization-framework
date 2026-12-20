@@ -20,7 +20,7 @@ SCORED = ROOT / "data" / "cinderhaven_scored.json"
 SKU_COUNT = json.loads(
     (Path(__file__).resolve().parent.parent / "reference" / "canonical_values.json").read_text(encoding="utf-8")
 )["universe"]["skus_total"]["all_time"]
-GOLDEN_SHA256_PREFIX = "28647230ce946838"
+GOLDEN_SHA256_PREFIX = "36413ec6f9e0bd4b"
 
 
 @pytest.fixture(scope="module")
@@ -43,7 +43,7 @@ def test_sku_count(scored):
 
 def test_quadrant_distribution(scored):
     counts = dict(collections.Counter(s["quadrant"] for s in scored["skus"]))
-    assert counts == {"fix_or_kill": 13, "kill": 19, "maintain": 15, "double_down": 3}
+    assert counts == {"review": 22, "kill": 2, "maintain": 18, "double_down": 8}
     assert scored["meta"]["quadrant_counts"] == counts
 
 
@@ -55,7 +55,7 @@ def test_scoring_reproduces_a_sample_sku(scored):
     r = sample["raw"]
     rescored = score_sku(
         sample["sku"], sample["product_line"], r["uspw"], r["loaded_margin_pct"],
-        r["annual_shelf_space_cost"], r["complexity_ratio"], r["cannibalization_risk"],
+        r["cannibalization_risk"],
     )
     assert rescored["quadrant"] == sample["quadrant"]
     assert rescored["scores"] == sample["scores"]
