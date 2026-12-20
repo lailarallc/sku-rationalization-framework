@@ -3,7 +3,6 @@
 # falls: give a figure a key (or stop printing it) and delete its row. listed=yes: the read map names it, and
 # U19 owes its key; listed=no: U22 works it down. Generated from the 2026-11-15 manifest pass.
 file_line	printed	exact_value	meaning	source	kind	listed
-README.md:16	6 retailers	6	retailer count	reference/canonical_values.json universe.retailers.all_time	prose-only	no
 README.md:27	32 of 50 SKUs	32	SKUs in kill or fix-or-kill	data/cinderhaven_scored.json meta.quadrant_counts.kill + .fix_or_kill	repo-export	no
 README.md:27	(64%)	64	share of SKUs in kill or fix-or-kill	data/cinderhaven_scored.json (19+13)/50	repo-export	no
 README.md:88	5 product lines	5	product-line count	reference/canonical_values.json universe.product_lines.all_time	prose-only	no
@@ -11,8 +10,6 @@ README.md:89	6 contracted retailers	6	retailer count	reference/canonical_values.
 README.md:91	1 DTC channel	1	DTC channel count	prose only	prose-only	no
 app/index.html:43	Loaded margins run 31% to 62%	30.97	minimum SKU loaded margin pct, 2023-2026 window (max 62.41)	data/cinderhaven_scored.json min(skus[*].raw.loaded_margin_pct) = 0.3097	repo-export	no
 app/index.html:43	62%	62.41	maximum SKU loaded margin pct, 2023-2026 window	data/cinderhaven_scored.json max(skus[*].raw.loaded_margin_pct) = 0.6241	repo-export	no
-app/index.html:57	5 Product Lines	5	product-line count (page header)	reference/canonical_values.json universe.product_lines.all_time	prose-only	no
-app/index.html:57	6 Retailers	6	retailer count (page header)	reference/canonical_values.json universe.retailers.all_time	prose-only	no
 docs/scoring_methodology.md:152	All 50 SKUs are positive, at 31% to 62%	30.97	SKU loaded margin range min (max 62.41)	data/cinderhaven_scored.json skus[*].raw.loaded_margin_pct	repo-export	no
 docs/scoring_methodology.md:156	$400/store/year	400	shelf overhead proxy per store per year	prose only (constant lives in platform int_shelf_space_cost_by_sku.sql)	assumption	no
 docs/scoring_methodology.md:26	5 / ≥ 13.51 USPW (p75)	13.5066	velocity, units/store/week, p75 threshold	src/scoring/constants.py VELOCITY_*; scripts/calibrate.py:35-44 percentile_cont over raw.scan_data per-SKU avg units_sold	warehouse-query	no

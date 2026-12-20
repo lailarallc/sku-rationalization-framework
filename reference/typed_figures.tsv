@@ -11,3 +11,6 @@ docs/scoring_methodology.md	universe.retailers.all_time	1	.0f	product lines, {} 
 docs/scoring_methodology.md	distribution.authorizations.cy2023	1	,.0f	data window — {} of
 docs/scoring_methodology.md	distribution.authorizations.trailing_36m	1	,.0f	 of {} authorization events
 docs/scoring_methodology.md	distribution.authorizations.cy2025	1	,.0f	a {}-event tranche
+app/index.html	universe.product_lines.all_time	1	.0f	&middot; {} Product Lines &middot;
+app/index.html	universe.retailers.all_time	1	.0f	&middot; {} Retailers &middot;
+README.md	universe.retailers.all_time	1	.0f	portfolio across {} retailers over
