@@ -226,3 +226,15 @@ Ready to run /clarify to scope the work.
 **Next:** Delete Dockerfile, fly.toml and nginx.conf (dead now).
 
 ---
+
+## 2026-12-21 12:30
+
+**What changed:** `permissions: contents: read` in every workflow that lacked it.
+
+**Why:** OPEN-ITEMS #75. The code scan asks each workflow to say how little access its token needs.
+
+**State:** Workflow files only; no app code or figure changed.
+
+**Next:** Nothing open from this change.
+
+---
