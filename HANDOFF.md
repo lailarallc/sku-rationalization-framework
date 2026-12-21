@@ -214,3 +214,15 @@ Ready to run /clarify to scope the work.
 **Next:** Nothing open from this change.
 
 ---
+
+## 2026-12-20 20:15
+
+**What changed:** Destroyed the retired Fly app sku-rationalization-framework (served the v1 snapshot)
+
+**Why:** OPEN-ITEMS #3, owner ruling. Checked first: no link from the 184 sitemap pages, local repos or GitHub code search; sku.lailarallc.com is Cloudflare Pages.
+
+**State:** fly.dev no longer answers; sku.lailarallc.com 200. Dockerfile, fly.toml and nginx.conf still in the repo.
+
+**Next:** Delete Dockerfile, fly.toml and nginx.conf (dead now).
+
+---
