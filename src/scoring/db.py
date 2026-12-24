@@ -5,7 +5,7 @@ both callers pick up the change automatically.
 
 Requires:
   - flyctl proxy running: `flyctl proxy 5432:5432 -a cinderhaven-db`
-  - POSTGRES_PASSWORD env var set (or .env loaded via load_env())
+  - POSTGRES_USER and POSTGRES_PASSWORD set (or .env loaded via load_env())
 """
 from __future__ import annotations
 
@@ -32,15 +32,16 @@ def load_env(path: Path) -> None:
 def connect(env_path: Path) -> psycopg2.extensions.connection:
     """Load env from path and return a psycopg2 connection to Cinderhaven.
 
-    Raises SystemExit with a friendly message if POSTGRES_PASSWORD is unset.
+    Raises SystemExit with a friendly message if either is unset. There is no
+    default user: this repo has a login of its own.
     Raises psycopg2.OperationalError if the connection itself fails (caller
     should catch and re-raise with context, e.g. 'Is flyctl proxy running?').
     """
     load_env(env_path)
-    password = os.environ.get("POSTGRES_PASSWORD")
-    if not password:
+    missing = [k for k in ("POSTGRES_USER", "POSTGRES_PASSWORD") if not os.environ.get(k)]
+    if missing:
         raise SystemExit(
-            "POSTGRES_PASSWORD is not set. "
+            f"{' and '.join(missing)} not set. "
             "Set it in your environment or place it in the .env file at:\n"
             f"  {env_path}"
         )
@@ -49,6 +50,6 @@ def connect(env_path: Path) -> psycopg2.extensions.connection:
         host="localhost",
         port=5432,
         dbname="cinderhaven",
-        user="postgres",
-        password=password,
+        user=os.environ["POSTGRES_USER"],
+        password=os.environ["POSTGRES_PASSWORD"],
     )
