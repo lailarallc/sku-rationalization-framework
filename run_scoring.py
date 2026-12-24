@@ -2,7 +2,7 @@
 
 Requires:
   - flyctl proxy running: `flyctl proxy 5432:5432 -a cinderhaven-db`
-  - POSTGRES_PASSWORD in this repo's gitignored .env (see .env.example)
+  - POSTGRES_USER and POSTGRES_PASSWORD in this repo's gitignored .env (see .env.example)
 
 Usage:
     python run_scoring.py
