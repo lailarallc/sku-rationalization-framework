@@ -1,0 +1,57 @@
+# Typed figures this repo prints with no canon key (owner, 2026-11-15; plan U19, U22).
+# One row per figure per location. The platform's fleet check holds the row count to a ceiling that only
+# falls: give a figure a key (or stop printing it) and delete its row. listed=yes: the read map names it, and
+# U19 owes its key; listed=no: U22 works it down. Generated from the 2026-11-15 manifest pass.
+file_line	printed	exact_value	meaning	source	kind	listed
+README.md:94	5 product lines	5	product-line count	reference/canonical_values.json universe.product_lines.all_time	prose-only	no
+README.md:95	6 contracted retailers	6	retailer count	reference/canonical_values.json universe.retailers.all_time	prose-only	no
+README.md:97	1 DTC channel	1	DTC channel count	prose only	prose-only	no
+app/index.html:45	Loaded margins run 31% to 62%	30.97	minimum SKU loaded margin pct, 2023-2026 window (max 62.41)	data/cinderhaven_scored.json min(skus[*].raw.loaded_margin_pct) = 0.3097	repo-export	no
+app/index.html:45	62%	62.41	maximum SKU loaded margin pct, 2023-2026 window	data/cinderhaven_scored.json max(skus[*].raw.loaded_margin_pct) = 0.6241	repo-export	no
+docs/scoring_methodology.md:157	All 50 SKUs are positive, at 31% to 62%	30.97	SKU loaded margin range min (max 62.41)	data/cinderhaven_scored.json skus[*].raw.loaded_margin_pct	repo-export	no
+docs/scoring_methodology.md:36	(31% to 62%)	30.97	SKU loaded margin range min (max 62.41)	data/cinderhaven_scored.json skus[*].raw.loaded_margin_pct	repo-export	no
+src/scoring/constants.py:11	VELOCITY_P10 = 2.0201	2.0201	velocity, units/store/week, p10 threshold across 50 SKUs, 2023-2026 window	scripts/calibrate.py:35-44 percentile_cont over raw.scan_data per-SKU avg units_sold; constant src/scoring/constants.py:12	warehouse-query	no
+src/scoring/constants.py:13	VELOCITY_P50 = 8.3338	8.3338	velocity, units/store/week, p50 threshold across 50 SKUs, 2023-2026 window	scripts/calibrate.py:35-44 percentile_cont over raw.scan_data per-SKU avg units_sold; constant src/scoring/constants.py:14	warehouse-query	no
+src/scoring/constants.py:14	VELOCITY_P75 = 13.5066	13.5066	velocity, units/store/week, p75 threshold across 50 SKUs, 2023-2026 window	scripts/calibrate.py:35-44 percentile_cont over raw.scan_data per-SKU avg units_sold; constant src/scoring/constants.py:15	warehouse-query	no
+src/scoring/constants.py:15	VELOCITY_P90 = 18.2600	18.2600	velocity, units/store/week, p90 threshold across 50 SKUs, 2023-2026 window	scripts/calibrate.py:35-44 percentile_cont over raw.scan_data per-SKU avg units_sold; constant src/scoring/constants.py:16	warehouse-query	no
+src/scoring/constants.py:21	MARGIN_P10 = 0.4352	43.52	loaded contribution margin pct, p10 threshold across 50 SKUs, 2023-2026 window	scripts/calibrate.py:48-54 percentile_cont over public_intermediate.int_loaded_contribution_by_sku.loaded_margin_pct (set 2026-09-28 from production); constant src/scoring/constants.py:22	warehouse-query	no
+src/scoring/constants.py:23	MARGIN_P50 = 0.5199	51.99	loaded contribution margin pct, p50 threshold across 50 SKUs, 2023-2026 window	scripts/calibrate.py:48-54 percentile_cont over public_intermediate.int_loaded_contribution_by_sku.loaded_margin_pct (set 2026-09-28 from production); constant src/scoring/constants.py:24	warehouse-query	no
+src/scoring/constants.py:24	MARGIN_P75 = 0.5564	55.64	loaded contribution margin pct, p75 threshold across 50 SKUs, 2023-2026 window	scripts/calibrate.py:48-54 percentile_cont over public_intermediate.int_loaded_contribution_by_sku.loaded_margin_pct (set 2026-09-28 from production); constant src/scoring/constants.py:25	warehouse-query	no
+src/scoring/constants.py:25	MARGIN_P90 = 0.6066	60.66	loaded contribution margin pct, p90 threshold across 50 SKUs, 2023-2026 window	scripts/calibrate.py:48-54 percentile_cont over public_intermediate.int_loaded_contribution_by_sku.loaded_margin_pct (set 2026-09-28 from production); constant src/scoring/constants.py:26	warehouse-query	no
+src/scoring/constants.py:33	CANNIBAL_P10 = 0.0000	0.0000	cannibalization risk (inverted velocity delta), p10 threshold across 50 SKUs, 2023-2026 window	scripts/calibrate.py:82+ percentile_cont over int_cannibalization_pairs; constant src/scoring/constants.py:54	warehouse-query	no
+src/scoring/constants.py:34	CANNIBAL_P25 = 0.0000	0.0000	cannibalization risk (inverted velocity delta), p25 threshold across 50 SKUs, 2023-2026 window	scripts/calibrate.py:82+ percentile_cont over int_cannibalization_pairs; constant src/scoring/constants.py:55	warehouse-query	no
+src/scoring/constants.py:35	CANNIBAL_P50 = 0.0000	0.0000	cannibalization risk (inverted velocity delta), p50 threshold across 50 SKUs, 2023-2026 window	scripts/calibrate.py:82+ percentile_cont over int_cannibalization_pairs; constant src/scoring/constants.py:56	warehouse-query	no
+src/scoring/constants.py:36	CANNIBAL_HIGH = 0.0745	0.0745	cannibalization risk (inverted velocity delta), high threshold across 50 SKUs, 2023-2026 window	scripts/calibrate.py:82+ percentile_cont over int_cannibalization_pairs; constant src/scoring/constants.py:57	warehouse-query	no
+src/scoring/constants.py:37	CANNIBAL_VERY_HIGH = 0.2054	0.2054	cannibalization risk (inverted velocity delta), very_high threshold across 50 SKUs, 2023-2026 window	scripts/calibrate.py:82+ percentile_cont over int_cannibalization_pairs; constant src/scoring/constants.py:58	warehouse-query	no
+README.md:16	18 maintain	18	SKUs in maintain	data/cinderhaven_scored.json (scoring run, origin/main 2.0)	repo-export	no
+README.md:16	8 double down	8	SKUs in double down	data/cinderhaven_scored.json (scoring run, origin/main 2.0)	repo-export	no
+README.md:16	only one SKU has enough solo stores	1	SKUs with 30+ solo stores (cannibalization measurable)	data/cinderhaven_scored.json (scoring run, origin/main 2.0)	repo-export	no
+README.md:23	$400-per-store	400	shelf charge per store per year, assumed	prose; src/scoring shelf assumption	assumption	no
+README.md:27	24 of 50 SKUs	24	SKUs in kill or review (sku_scoring kill + review counts)	data/cinderhaven_scored.json (scoring run, origin/main 2.0)	repo-export	no
+README.md:27	(48%)	48	share of SKUs in kill or review	data/cinderhaven_scored.json (scoring run, origin/main 2.0)	repo-export	no
+app/index.html:96	13 of 50	13	SKUs flagged on velocity, and on margin (quartile cut-off)	data/cinderhaven_scored.json (scoring run, origin/main 2.0)	repo-export	no
+app/index.html:97	cannibal-measurable">1<	1	SKUs with 30+ solo stores (static default before JS fills it)	data/cinderhaven_scored.json (scoring run, origin/main 2.0)	repo-export	no
+app/index.html:152	49 of 50 SKUs	49	SKUs with too few solo stores to measure	data/cinderhaven_scored.json (scoring run, origin/main 2.0)	repo-export	no
+app/index.html:162	$400 per store	400	shelf charge per store per year, assumed	prose	assumption	no
+app/index.html:163	The $400 is an assumption	400	shelf charge per store per year, assumed	prose	assumption	no
+docs/scoring_methodology.md:66	51 solo stores	51	solo stores of CHP-SC-001	data/cinderhaven_scored.json (scoring run, origin/main 2.0)	repo-export	no
+docs/scoring_methodology.md:67	The other 49	49	SKUs with too few solo stores to measure	data/cinderhaven_scored.json (scoring run, origin/main 2.0)	repo-export	no
+docs/scoring_methodology.md:72	36 SKUs were measured	36	SKUs measured under the old 3-store minimum	scoring run at the 3-store minimum (prose)	restatement	no
+docs/scoring_methodology.md:72	9 were flagged	9	SKUs flagged under the old 3-store minimum	scoring run at the 3-store minimum (prose)	restatement	no
+docs/scoring_methodology.md:72	5 to 28	5	solo-store range of the 9 flagged SKUs (min 5, max 28)	scoring run at the 3-store minimum (prose)	restatement	no
+docs/scoring_methodology.md:74	2.8%	2.8	largest same-retailer, same-size velocity drop among the 9	analysis in prose	restatement	no
+docs/scoring_methodology.md:74	four showed no drop	4	of the 9, SKUs with no drop	analysis in prose	restatement	no
+docs/scoring_methodology.md:76	4 kill, 24 review, 16 maintain and 6 double down	4	quadrant counts under the old 3-store minimum (kill 4, review 24, maintain 16, double down 6)	scoring run at the 3-store minimum (prose)	restatement	no
+docs/scoring_methodology.md:76	18 and 8	18	maintain 18, double down 8 under the 30-store minimum	data/cinderhaven_scored.json (scoring run, origin/main 2.0)	repo-export	no
+docs/scoring_methodology.md:78	0.0745 and 0.2054	0.0745	cannibalization risk p75 (p90 0.2054) of the 36 SKUs measured at the old minimum	src/scoring/constants.py CANNIBAL_HIGH / CANNIBAL_VERY_HIGH	restatement	no
+docs/scoring_methodology.md:78	of the 36 SKUs	36	SKUs measured under the old 3-store minimum	scoring run at the 3-store minimum (prose)	restatement	no
+docs/scoring_methodology.md:86	$400	400	shelf charge per store per year, assumed	prose	assumption	no
+docs/scoring_methodology.md:88	$400 per store	400	shelf charge per store per year, assumed	prose	assumption	no
+docs/scoring_methodology.md:90	97%	97	store charge share of total shelf cost	data/cinderhaven_scored.json (scoring run, origin/main 2.0)	repo-export	no
+docs/scoring_methodology.md:95	12 at $400, 8 at $200	12	SKUs not covering the store charge at $400 (8 at $200, 0 at $100)	data/cinderhaven_scored.json (scoring run, origin/main 2.0)	repo-export	no
+docs/scoring_methodology.md:99	-0.98	-0.98	rank correlation of shelf cost per sales dollar with velocity	analysis in prose	restatement	no
+docs/scoring_methodology.md:103	-0.96	-0.96	correlation of complexity ratio with loaded margin	analysis in prose	restatement	no
+docs/scoring_methodology.md:136	17.0 units per store per	17.0	CHP-PS-002 velocity, units/store/week (43% margin)	data/cinderhaven_scored.json (scoring run, origin/main 2.0)	repo-export	no
+docs/scoring_methodology.md:137	43% margin	43	CHP-PS-002 loaded margin pct	data/cinderhaven_scored.json (scoring run, origin/main 2.0)	repo-export	no
+docs/scoring_methodology.md:137	13.8 units, 39% margin	13.8	CHP-PS-009 velocity (39% margin)	data/cinderhaven_scored.json (scoring run, origin/main 2.0)	repo-export	no
+docs/scoring_methodology.md:161	$400 store charge	400	shelf charge per store per year, assumed	prose	assumption	no
