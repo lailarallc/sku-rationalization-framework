@@ -23,10 +23,10 @@ const DIM_RAW_KEYS = {
   cannibalization_risk: 'cannibalization_risk',
 };
 const Q_COLORS = {
-  double_down: '#158f75',
+  double_down: '#00775a',
   maintain:    '#1f2e7a',
-  review: '#ee8a2a',
-  kill:        '#b82d4a', // Tokyo berry: red is never a FILL; #cc100a stays ink-only
+  review: '#3a8fd0',
+  kill:        '#b04468', // Tokyo berry: red is never a FILL; #cc100a stays ink-only
 };
 const Q_LABELS = {
   double_down: 'Double Down',
@@ -553,13 +553,13 @@ function renderTable() {
 }
 
 function dimScoreColor(score) {
-  if (score >= 4) return '#158f75';
+  if (score >= 4) return '#00775a';
   if (score === 3) return '#595959';
   return '#cc100a';
 }
 
 function compositeScoreColor(score) {
-  if (score >= 4) return '#158f75';
+  if (score >= 4) return '#00775a';
   if (score >= 3) return '#333333';
   return '#cc100a';
 }
