@@ -149,6 +149,12 @@ body {
   color: var(--navy);
   letter-spacing: -0.01em;
 }
+a.site-header__brand-name {
+  text-decoration: none;
+}
+a.site-header__brand-name:hover {
+  text-decoration: underline;
+}
 .site-header__brand-sub {
   font-size: 10px;
   font-weight: 600;
