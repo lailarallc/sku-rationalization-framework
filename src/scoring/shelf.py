@@ -13,13 +13,14 @@ PROMO_WINDOW_YEARS = 3
 WEEKS_PER_YEAR = 52
 
 
-def annual_promo_cost(promo_total: float) -> float:
-    """One average year of promotion from the window total."""
-    return promo_total / PROMO_WINDOW_YEARS
+def annual_promo_cost(promo_total: float | None) -> float | None:
+    """One average year of promotion from the window total. None when the data holds no promotion cost: never 0."""
+    return None if promo_total is None else promo_total / PROMO_WINDOW_YEARS
 
 
-def annual_shelf_cost(active_stores: int, promo_total: float, rate: float = STORE_RATE) -> float:
-    return active_stores * rate + annual_promo_cost(promo_total)
+def annual_shelf_cost(active_stores: int, promo_total: float | None, rate: float = STORE_RATE) -> float:
+    """Without a promotion cost this is the store charge alone, and the page says so."""
+    return active_stores * rate + (annual_promo_cost(promo_total) or 0)
 
 
 def loses_money_at(rate: float, uspw: float, loaded_margin_pct: float, wholesale_price: float) -> bool:

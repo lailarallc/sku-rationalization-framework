@@ -137,13 +137,14 @@ def snapshot_rows(path: Path) -> list[dict]:
 
 
 def shelf_info(row: dict) -> dict | None:
-    if row["active_store_count"] is None or row["promo_total"] is None or row["wholesale_price"] is None:
+    if row["active_store_count"] is None or row["wholesale_price"] is None:
         return None
-    stores, promo = int(row["active_store_count"]), float(row["promo_total"])
+    stores = int(row["active_store_count"])
+    promo = None if row["promo_total"] is None else float(row["promo_total"])
     return {
         "active_stores": stores,
-        "promo_total": round(promo, 2),
-        "annual_promo_cost": round(annual_promo_cost(promo), 2),
+        "promo_total": None if promo is None else round(promo, 2),
+        "annual_promo_cost": None if promo is None else round(annual_promo_cost(promo), 2),
         "annual_shelf_cost": round(annual_shelf_cost(stores, promo), 2),
         "wholesale_price": float(row["wholesale_price"]),
     }

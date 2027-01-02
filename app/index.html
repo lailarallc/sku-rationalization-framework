@@ -147,7 +147,7 @@
         </div>
         <div class="chart-panel">
           <h2 class="chart-title">Contribution Margin</h2>
-          <p class="chart-subtitle">Loaded margin after COGS, trade spend, chargebacks, and deductions. Higher score = higher loaded margin. Dashed line = score of 3.</p>
+          <p class="chart-subtitle">Loaded margin after COGS, <span data-promo="known">trade spend, </span>chargebacks, and deductions.<span data-promo="missing" hidden> What the promotions cost is not in this data, so it is not taken off.</span> Higher score = higher loaded margin. Dashed line = score of 3.</p>
           <div id="chart-dim-contribution_margin" class="chart-container"></div>
         </div>
         <div class="chart-panel">
@@ -162,9 +162,11 @@
     <section class="chart-panel">
       <h2 class="section-title">Shelf Cost (Information Only, Not Scored)</h2>
       <p class="section-desc">
-        Shelf cost is one average year of promotion plus $400 per store for each SKU.
-        <strong>The $400 is an assumption, not a measured cost,</strong> and the store charge makes up
-        <span id="shelf-store-share"></span> of the total. It is not scored: as a total it flags
+        <span data-promo="known">Shelf cost is one average year of promotion plus $400 per store for each SKU.</span>
+        <span data-promo="missing" hidden>Shelf cost is $400 per store for each SKU. What the promotions cost is not in this data.</span>
+        <strong>The $400 is an assumption, not a measured cost<span data-promo="known">,</span><span data-promo="missing" hidden>.</span></strong>
+        <span data-promo="known">and the store charge makes up <span id="shelf-store-share"></span> of the total.</span>
+        It is not scored: as a total it flags
         SKUs for being in many stores, and per dollar of sales it repeats velocity.
       </p>
       <div class="table-wrapper">
@@ -173,7 +175,7 @@
           <tbody id="shelf-tbody" role="rowgroup"></tbody>
         </table>
       </div>
-      <p class="chart-subtitle shelf-note">Cost is assumed, per SKU per store per year. A SKU loses money here when its loaded margin does not cover that cost. <span id="shelf-kill-note"></span> Uses list wholesale price and average weekly units. Promotion is left out of this test because loaded margin already deducts it.</p>
+      <p class="chart-subtitle shelf-note">Cost is assumed, per SKU per store per year. A SKU loses money here when its loaded margin does not cover that cost. <span id="shelf-kill-note"></span> Uses list wholesale price and average weekly units. <span data-promo="known">Promotion is left out of this test because loaded margin already deducts it.</span><span data-promo="missing" hidden>Promotion is left out of this test: its cost is not in this data.</span></p>
     </section>
 
     <!-- SKU table -->

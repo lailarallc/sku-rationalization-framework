@@ -115,8 +115,13 @@ function usd(v) {
 function renderShelfInfo(meta) {
   const withShelf = allSkus.filter(s => s.shelf);
   const total = withShelf.reduce((t, s) => t + s.shelf.annual_shelf_cost, 0);
-  const promo = withShelf.reduce((t, s) => t + s.shelf.annual_promo_cost, 0);
-  document.getElementById('shelf-store-share').textContent = `${Math.round((1 - promo / total) * 100)}%`;
+  const promoKnown = withShelf.some(s => s.shelf.annual_promo_cost != null);
+  if (promoKnown) {
+    const promo = withShelf.reduce((t, s) => t + s.shelf.annual_promo_cost, 0);
+    document.getElementById('shelf-store-share').textContent = `${Math.round((1 - promo / total) * 100)}%`;
+  }
+  // No promotion in the data has a cost: every place that reads one says so, and none shows $0.
+  document.querySelectorAll('[data-promo]').forEach(el => { el.hidden = (el.dataset.promo === 'known') !== promoKnown; });
   // Both cells keep a label on phones: a bare dollar figure does not name its row.
   const shelfLabels = columnLabels('shelf-tbody');
   document.getElementById('shelf-tbody').innerHTML = Object.entries(meta.shelf_skus_losing_money)
@@ -613,7 +618,7 @@ function showDetailCard(skuCode) {
     const row = document.createElement('div');
     row.className = 'detail-card__note';
     row.textContent = `Shelf cost, not scored: ${usd(sku.shelf.annual_shelf_cost)} a year ` +
-      `(${sku.shelf.active_stores} stores at an assumed $400, plus ${usd(sku.shelf.annual_promo_cost)} promotion).`;
+      `(${sku.shelf.active_stores} stores at an assumed $400, ${sku.shelf.annual_promo_cost == null ? 'promotion cost is not in this data' : `plus ${usd(sku.shelf.annual_promo_cost)} promotion`}).`;
     dimsEl.appendChild(row);
   }
 
