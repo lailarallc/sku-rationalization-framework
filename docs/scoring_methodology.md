@@ -90,6 +90,8 @@ Shelf cost = active stores x $400 + one average year of promotion.
   up 97% of the total.
 - **Promotion is one year.** The platform view's "annual" column is the total for the
   whole 2023 to 2025 window. This tool divides it by three.
+  If no promotion in the data has a cost, the tool says the cost is not in this data, and shelf
+  cost is the store charge alone.
 - **Break-even test.** Loaded margin rate x list wholesale price x units per store per
   week x 52, compared with the assumed store cost. Promotion is left out because loaded
   margin already deducts it. SKUs that do not cover the cost: 12 at $400, 8 at $200,

@@ -19,8 +19,8 @@ WITH scored AS (
         v.uspw,
         -- Loaded margin
         m.loaded_margin_pct,
-        -- Shelf cost (information only; one average year of promotion)
-        s.active_store_count * 400 + s.annual_promo_cost / 3.0 AS annual_shelf_cost,
+        -- Shelf cost (information only; one average year of promotion, or the store charge alone when promotion costs are not in the data)
+        s.active_store_count * 400 + COALESCE(s.annual_promo_cost, 0) / 3.0 AS annual_shelf_cost,
         -- Cannibalization (proxy; NULL = fewer than 30 solo stores)
         GREATEST(0, COALESCE(-cp.velocity_delta_pct, 0)) AS cannibalization_risk
     FROM raw.product_master pm
@@ -82,7 +82,7 @@ WITH dim_scores AS (
         -- Raw values
         ROUND(v.uspw::numeric, 2) AS uspw,
         ROUND(m.loaded_margin_pct::numeric, 2) AS loaded_margin_pct,
-        ROUND((s.active_store_count * 400 + s.annual_promo_cost / 3.0)::numeric, 0) AS annual_shelf_cost,
+        ROUND((s.active_store_count * 400 + COALESCE(s.annual_promo_cost, 0) / 3.0)::numeric, 0) AS annual_shelf_cost,
         ROUND(GREATEST(0, COALESCE(-cp.velocity_delta_pct, 0))::numeric, 4) AS cannibal_risk
     FROM raw.product_master pm
     JOIN (SELECT sku, AVG(units_sold) AS uspw FROM raw.scan_data GROUP BY sku) v ON pm.sku = v.sku
@@ -149,7 +149,7 @@ SELECT
     COUNT(*)                                             AS kill_sku_count,
     ROUND(SUM(m.gross_revenue)::numeric, 0)             AS total_gross_revenue,
     ROUND(SUM(m.loaded_contribution)::numeric, 0)       AS total_loaded_contribution,
-    ROUND(SUM(s.active_store_count * 400 + s.annual_promo_cost / 3.0)::numeric, 0)   AS total_shelf_cost,
+    ROUND(SUM(s.active_store_count * 400 + COALESCE(s.annual_promo_cost, 0) / 3.0)::numeric, 0)   AS total_shelf_cost,
     ROUND(AVG(m.loaded_margin_pct)::numeric, 2)         AS avg_loaded_margin_pct
 FROM kill_skus k
 JOIN public_intermediate.int_loaded_contribution_by_sku m ON k.sku = m.sku
@@ -189,10 +189,10 @@ SELECT
     s.sku,
     s.product_line,
     s.active_store_count,
-    -- the view's annual_promo_cost is the three-year window total
+    -- the view's annual_promo_cost is the three-year window total; NULL means it is not in the data, not $0
     ROUND((s.annual_promo_cost / 3.0)::numeric, 0)  AS annual_promo_cost,
     ROUND(s.maintenance_cost_proxy::numeric, 0)     AS maintenance_cost_proxy,
-    ROUND((s.maintenance_cost_proxy + s.annual_promo_cost / 3.0)::numeric, 0) AS total_shelf_cost
+    ROUND((s.maintenance_cost_proxy + COALESCE(s.annual_promo_cost, 0) / 3.0)::numeric, 0) AS total_shelf_cost
 FROM public_intermediate.int_shelf_space_cost_by_sku s
 ORDER BY total_shelf_cost DESC;
 
